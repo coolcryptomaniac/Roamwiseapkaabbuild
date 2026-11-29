@@ -1,0 +1,431 @@
+{
+  "generatedAt": "2026-11-29",
+  "note": "Briefs for ChatGPT image generation (shop/DESIGN-PIPELINE.md). Items stay hidden from the shop until tools/shop-readiness.mjs --check passes for them.",
+  "items": [
+    {
+      "id": "panchachuli-tee",
+      "name": "Five peaks. One home.",
+      "type": "Oversized tee",
+      "slogan": "Five peaks. Zero network. Full peace.",
+      "designPrompt": "Design an ORIGINAL, print-ready graphic for a RoamWise oversized T-shirt (print area 12 x 16 in, front). RoamWise is a travel brand from Almora, Kumaon (Uttarakhand, India).\nMain line of text, spelled EXACTLY: \"Five peaks. Zero network. Full peace.\". Secondary small text, exactly: \"Munsiyari · 6,904 m of calm\". No other words, no fake letters.\nCulture to draw from (respectfully, accurately): the five Panchachuli peaks seen from Munsiyari at dawn, linked in folklore to the five Pandavas' cooking hearths; Johar valley sheep trails.\nComposition: single-weight line-art ridge across the chest, sunrise gradient in haldi to rose, small Devanagari 'पंचाचूली' under the line. Placement: front chest 10 in wide; nape text 'No signal, no problem'.\nColours: off-white tee; ink #1B1F3B, haldi #E8A33D, rose #E46A6A. Use at most 6 flat colours, crisp vector-like edges, no gradients that cannot print, no tiny details under 2 mm.\nTrend cues for 2026 streetwear: oversized heavyweight fits with big back prints; hand-drawn folk patterns mixed with clean grotesk type; retro Indian matchbox-label and travel-poster layouts; Gen-Z text jokes on the sleeve or nape.\nRules: completely original artwork; no existing logos, brands, characters, celebrity faces or meme images; humour in words only. Transparent background, the artwork alone (no T-shirt, no mockup, no watermark), 4500 x 5400 px at 300 dpi, centred with 5% margin.",
+      "mockupPrompt": "Now make a photorealistic e-commerce product photo of exactly that artwork printed on a oversized T-shirt (off-white tee), worn by a young Indian traveller on a pine-forest ridge in Almora at golden hour, artwork clearly visible and not distorted, natural fabric folds, no other branding, vertical 4:5, 1600 x 2000 px.",
+      "flatPrompt": "Also make a clean flat-lay of the same garment on a light stone floor with a brass Kumaoni lota and a sprig of pine, top-down, soft daylight, 1600 x 2000 px.",
+      "listingFields": [
+        "price (₹, Qikink cost + margin, see claude/shop-product-costs.md)",
+        "sizes and colours (Qikink variants)",
+        "material, GSM, fit and care",
+        "delivery estimate",
+        "alt text"
+      ],
+      "missing": [
+        "not switched to live",
+        "real product mockup photo",
+        "price",
+        "server SKU in worker/lib/shop-catalogue.js (Qikink product + variants)",
+        "image alt text"
+      ]
+    },
+    {
+      "id": "aipan-tee",
+      "name": "Aipan, in everyday life.",
+      "type": "RoamWise design tee",
+      "slogan": "Ija's design. My drip.",
+      "designPrompt": "Design an ORIGINAL, print-ready graphic for a RoamWise oversized T-shirt (print area 12 x 16 in, front). RoamWise is a travel brand from Almora, Kumaon (Uttarakhand, India).\nMain line of text, spelled EXACTLY: \"Ija's design. My drip.\". Secondary small text, exactly: \"Aipan · ऐपन · Kumaon\". No other words, no fake letters.\nCulture to draw from (respectfully, accurately): Aipan floor art: geru red base with rice-paste white dots and lines (bisu-dhara), chowki geometric squares, vine borders; drawn by mothers and grandmothers (Ija = mother in Kumaoni). No deity feet, no swastika, so the design travels globally without offence.\nComposition: large circular Aipan mandala on the back built only from dots, lines and petals; slogan in rounded bold type below; small mandala crest on the chest. Placement: back 12 x 14 in; chest crest 3.5 in.\nColours: geru red tee #A3362A with rice white #F6F1E7 and a hint of haldi #E8A33D. Use at most 6 flat colours, crisp vector-like edges, no gradients that cannot print, no tiny details under 2 mm.\nTrend cues for 2026 streetwear: oversized heavyweight fits with big back prints; hand-drawn folk patterns mixed with clean grotesk type; retro Indian matchbox-label and travel-poster layouts; Gen-Z text jokes on the sleeve or nape.\nRules: completely original artwork; no existing logos, brands, characters, celebrity faces or meme images; humour in words only. Transparent background, the artwork alone (no T-shirt, no mockup, no watermark), 4500 x 5400 px at 300 dpi, centred with 5% margin.",
+      "mockupPrompt": "Now make a photorealistic e-commerce product photo of exactly that artwork printed on a oversized T-shirt (geru red tee #A3362A with rice white #F6F1E7 and a hint of haldi #E8A33D), worn by a young Indian traveller on a pine-forest ridge in Almora at golden hour, artwork clearly visible and not distorted, natural fabric folds, no other branding, vertical 4:5, 1600 x 2000 px.",
+      "flatPrompt": "Also make a clean flat-lay of the same garment on a light stone floor with a brass Kumaoni lota and a sprig of pine, top-down, soft daylight, 1600 x 2000 px.",
+      "listingFields": [
+        "price (₹, Qikink cost + margin, see claude/shop-product-costs.md)",
+        "sizes and colours (Qikink variants)",
+        "material, GSM, fit and care",
+        "delivery estimate",
+        "alt text"
+      ],
+      "missing": [
+        "not switched to live",
+        "real product mockup photo",
+        "price",
+        "server SKU in worker/lib/shop-catalogue.js (Qikink product + variants)",
+        "image alt text"
+      ]
+    },
+    {
+      "id": "pahad-hoodie",
+      "name": "Take the hills with you.",
+      "type": "Mountain hoodie",
+      "slogan": "Sea level? Never heard of her.",
+      "designPrompt": "Design an ORIGINAL, print-ready graphic for a RoamWise oversized hoodie (print area 12 x 14 in, back; small chest crest). RoamWise is a travel brand from Almora, Kumaon (Uttarakhand, India).\nMain line of text, spelled EXACTLY: \"Sea level? Never heard of her.\". Secondary small text, exactly: \"Pahad mode: ON\". No other words, no fake letters.\nCulture to draw from (respectfully, accurately): layered Kumaon ridges (Almora, Binsar, Nanda Devi behind), deodar forest silhouettes, a tiny Maggie point with steam.\nComposition: retro travel-poster back print with 5 layered ridges and the slogan in a curved banner; chest has a tiny steaming Maggie bowl icon. Placement: back 12 x 14 in; chest 3 in; sleeve 'ALMORA → GLOBAL'.\nColours: night violet hoodie #2B2342; ridges in deodar green #2F5D50 to mist #C9D6DF; banner haldi #E8A33D. Use at most 6 flat colours, crisp vector-like edges, no gradients that cannot print, no tiny details under 2 mm.\nTrend cues for 2026 streetwear: oversized heavyweight fits with big back prints; hand-drawn folk patterns mixed with clean grotesk type; retro Indian matchbox-label and travel-poster layouts; Gen-Z text jokes on the sleeve or nape.\nRules: completely original artwork; no existing logos, brands, characters, celebrity faces or meme images; humour in words only. Transparent background, the artwork alone (no T-shirt, no mockup, no watermark), 4500 x 5400 px at 300 dpi, centred with 5% margin.",
+      "mockupPrompt": "Now make a photorealistic e-commerce product photo of exactly that artwork printed on a oversized hoodie (night violet hoodie #2B2342), worn by a young Indian traveller on a pine-forest ridge in Almora at golden hour, artwork clearly visible and not distorted, natural fabric folds, no other branding, vertical 4:5, 1600 x 2000 px.",
+      "flatPrompt": "Also make a clean flat-lay of the same garment on a light stone floor with a brass Kumaoni lota and a sprig of pine, top-down, soft daylight, 1600 x 2000 px.",
+      "listingFields": [
+        "price (₹, Qikink cost + margin, see claude/shop-product-costs.md)",
+        "sizes and colours (Qikink variants)",
+        "material, GSM, fit and care",
+        "delivery estimate",
+        "alt text"
+      ],
+      "missing": [
+        "not switched to live",
+        "real product mockup photo",
+        "price",
+        "server SKU in worker/lib/shop-catalogue.js (Qikink product + variants)",
+        "image alt text"
+      ]
+    },
+    {
+      "id": "almora-tote",
+      "name": "Almora to global.",
+      "type": "Everyday tote",
+      "slogan": "Carrying Bal Mithai since forever.",
+      "designPrompt": "Design an ORIGINAL, print-ready graphic for a RoamWise tote bag (print area 13 x 13 in). RoamWise is a travel brand from Almora, Kumaon (Uttarakhand, India).\nMain line of text, spelled EXACTLY: \"Carrying Bal Mithai since forever.\". Secondary small text, exactly: \"Almora → Global\". No other words, no fake letters.\nCulture to draw from (respectfully, accurately): Almora's Bal Mithai (brown khoya fudge rolled in white sugar balls) and Singori wrapped in maalu leaf; Lala Bazaar stone street.\nComposition: repeat pattern of tiny Bal Mithai pieces and sugar dots across the bag with the slogan in a retro matchbox-label box. Placement: one side, 13 x 13 in.\nColours: natural canvas; chocolate #5B3A29, sugar white #FFFFFF, maalu-leaf green #4E7D3A. Use at most 6 flat colours, crisp vector-like edges, no gradients that cannot print, no tiny details under 2 mm.\nTrend cues for 2026 streetwear: oversized heavyweight fits with big back prints; hand-drawn folk patterns mixed with clean grotesk type; retro Indian matchbox-label and travel-poster layouts; Gen-Z text jokes on the sleeve or nape.\nRules: completely original artwork; no existing logos, brands, characters, celebrity faces or meme images; humour in words only. Transparent background, the artwork alone (no T-shirt, no mockup, no watermark), 4500 x 5400 px at 300 dpi, centred with 5% margin.",
+      "mockupPrompt": "Now make a photorealistic e-commerce product photo of exactly that artwork printed on a tote bag (natural canvas), worn by a young Indian traveller on a pine-forest ridge in Almora at golden hour, artwork clearly visible and not distorted, natural fabric folds, no other branding, vertical 4:5, 1600 x 2000 px.",
+      "flatPrompt": "Also make a clean flat-lay of the same garment on a light stone floor with a brass Kumaoni lota and a sprig of pine, top-down, soft daylight, 1600 x 2000 px.",
+      "listingFields": [
+        "price (₹, Qikink cost + margin, see claude/shop-product-costs.md)",
+        "sizes and colours (Qikink variants)",
+        "material, GSM, fit and care",
+        "delivery estimate",
+        "alt text"
+      ],
+      "missing": [
+        "not switched to live",
+        "real product mockup photo",
+        "price",
+        "server SKU in worker/lib/shop-catalogue.js (Qikink product + variants)",
+        "image alt text"
+      ]
+    },
+    {
+      "id": "packing-cubes",
+      "name": "A place for everything.",
+      "type": "Packing cube set",
+      "sourcing": true,
+      "slogan": "Folded like my plans.",
+      "note": "Sourced product, not a print-on-demand design: needs a supplier first (shop/PROVIDERS-AND-CURATION.md). Slogan and detail kept for packaging.",
+      "missing": [
+        "not switched to live",
+        "real product mockup photo",
+        "price",
+        "server SKU in worker/lib/shop-catalogue.js (Qikink product + variants)",
+        "image alt text"
+      ]
+    },
+    {
+      "id": "tech-organiser",
+      "name": "Work from somewhere.",
+      "type": "Tech organiser",
+      "sourcing": true,
+      "slogan": "Cables: sorted. Chaos: cancelled.",
+      "note": "Sourced product, not a print-on-demand design: needs a supplier first (shop/PROVIDERS-AND-CURATION.md). Slogan and detail kept for packaging.",
+      "missing": [
+        "not switched to live",
+        "real product mockup photo",
+        "price",
+        "server SKU in worker/lib/shop-catalogue.js (Qikink product + variants)",
+        "image alt text"
+      ]
+    },
+    {
+      "id": "quick-dry-towel",
+      "name": "Freshen up. Pack down.",
+      "type": "Compact travel towel",
+      "sourcing": true,
+      "slogan": "Fresh after the trek. Not before.",
+      "note": "Sourced product, not a print-on-demand design: needs a supplier first (shop/PROVIDERS-AND-CURATION.md). Slogan and detail kept for packaging.",
+      "missing": [
+        "not switched to live",
+        "real product mockup photo",
+        "price",
+        "server SKU in worker/lib/shop-catalogue.js (Qikink product + variants)",
+        "image alt text"
+      ]
+    },
+    {
+      "id": "backpack-rain-cover",
+      "name": "A little cover for the journey.",
+      "type": "Backpack rain cover",
+      "sourcing": true,
+      "slogan": "Monsoon-proof. Mood-proof.",
+      "note": "Sourced product, not a print-on-demand design: needs a supplier first (shop/PROVIDERS-AND-CURATION.md). Slogan and detail kept for packaging.",
+      "missing": [
+        "not switched to live",
+        "real product mockup photo",
+        "price",
+        "server SKU in worker/lib/shop-catalogue.js (Qikink product + variants)",
+        "image alt text"
+      ]
+    },
+    {
+      "id": "laundry-shoe-bag",
+      "name": "Keep the clean things clean.",
+      "type": "Reusable laundry / shoe bag",
+      "sourcing": true,
+      "slogan": "Dirty secrets go here.",
+      "note": "Sourced product, not a print-on-demand design: needs a supplier first (shop/PROVIDERS-AND-CURATION.md). Slogan and detail kept for packaging.",
+      "missing": [
+        "not switched to live",
+        "real product mockup photo",
+        "price",
+        "server SKU in worker/lib/shop-catalogue.js (Qikink product + variants)",
+        "image alt text"
+      ]
+    },
+    {
+      "id": "pahad-bag-charm",
+      "name": "A tiny piece of pahad.",
+      "type": "Mountain / buransh bag charm",
+      "sourcing": true,
+      "slogan": "Tiny pahad, big mood.",
+      "note": "Sourced product, not a print-on-demand design: needs a supplier first (shop/PROVIDERS-AND-CURATION.md). Slogan and detail kept for packaging.",
+      "missing": [
+        "not switched to live",
+        "real product mockup photo",
+        "price",
+        "server SKU in worker/lib/shop-catalogue.js (Qikink product + variants)",
+        "image alt text"
+      ]
+    },
+    {
+      "id": "woven-phone-strap",
+      "name": "Colour for your everyday carry.",
+      "type": "Woven phone wrist strap",
+      "sourcing": true,
+      "slogan": "Hold my phone, I'm taking the view.",
+      "note": "Sourced product, not a print-on-demand design: needs a supplier first (shop/PROVIDERS-AND-CURATION.md). Slogan and detail kept for packaging.",
+      "missing": [
+        "not switched to live",
+        "real product mockup photo",
+        "price",
+        "server SKU in worker/lib/shop-catalogue.js (Qikink product + variants)",
+        "image alt text"
+      ]
+    },
+    {
+      "id": "rave-shadow",
+      "name": "Rave to Shadow",
+      "type": "Rave Series oversized hoodie",
+      "slogan": "Seen in the dark. Lost in the bass.",
+      "designPrompt": "Design an ORIGINAL, print-ready graphic for a RoamWise oversized black hoodie or tee (print area 12 x 16 in, back). RoamWise is a travel brand from Almora, Kumaon (Uttarakhand, India).\nMain line of text, spelled EXACTLY: \"Seen in the dark. Lost in the bass.\". Secondary small text, exactly: \"RAVE TO SHADOW\". No other words, no fake letters.\nCulture to draw from (respectfully, accurately): Himalayan night sky over Kausani, Aipan dot rhythm turned into a sound-wave ring.\nComposition: hypnotic original eye made of concentric Aipan dot rings and shadow-cloud geometry, neon violet glow. Placement: back 12 x 16 in; sleeve 'BPM > altitude'.\nColours: black hoodie; violet #8B5CF6, ultraviolet #4C1D95, white #F5F3FF. Use at most 6 flat colours, crisp vector-like edges, no gradients that cannot print, no tiny details under 2 mm.\nTrend cues for 2026 streetwear: oversized heavyweight fits with big back prints; hand-drawn folk patterns mixed with clean grotesk type; retro Indian matchbox-label and travel-poster layouts; Gen-Z text jokes on the sleeve or nape.\nRules: completely original artwork; no existing logos, brands, characters, celebrity faces or meme images; humour in words only. Transparent background, the artwork alone (no T-shirt, no mockup, no watermark), 4500 x 5400 px at 300 dpi, centred with 5% margin.",
+      "mockupPrompt": "Now make a photorealistic e-commerce product photo of exactly that artwork printed on a oversized black hoodie or tee (black hoodie), worn by a young Indian traveller on a pine-forest ridge in Almora at golden hour, artwork clearly visible and not distorted, natural fabric folds, no other branding, vertical 4:5, 1600 x 2000 px.",
+      "flatPrompt": "Also make a clean flat-lay of the same garment on a light stone floor with a brass Kumaoni lota and a sprig of pine, top-down, soft daylight, 1600 x 2000 px.",
+      "listingFields": [
+        "price (₹, Qikink cost + margin, see claude/shop-product-costs.md)",
+        "sizes and colours (Qikink variants)",
+        "material, GSM, fit and care",
+        "delivery estimate",
+        "alt text"
+      ],
+      "missing": [
+        "not switched to live",
+        "real product mockup photo",
+        "price",
+        "server SKU in worker/lib/shop-catalogue.js (Qikink product + variants)",
+        "image alt text"
+      ]
+    },
+    {
+      "id": "rave-throne",
+      "name": "Rave to Throne",
+      "type": "Rave Series graphic tee",
+      "slogan": "Pahadi royalty. Rent-free in the hills.",
+      "designPrompt": "Design an ORIGINAL, print-ready graphic for a RoamWise oversized black hoodie or tee (print area 12 x 16 in, back). RoamWise is a travel brand from Almora, Kumaon (Uttarakhand, India).\nMain line of text, spelled EXACTLY: \"Pahadi royalty. Rent-free in the hills.\". Secondary small text, exactly: \"RAVE TO THRONE\". No other words, no fake letters.\nCulture to draw from (respectfully, accurately): a carved Kumaoni likhai wooden-window throne (traditional Almora woodwork) under a violet Himalayan skyline.\nComposition: gold throne made of likhai wood-carving patterns, glowing ridge line behind, crown of musical notes. Placement: back 12 x 16 in; chest small crown.\nColours: black tee; antique gold #D4A537, violet #6D28D9. Use at most 6 flat colours, crisp vector-like edges, no gradients that cannot print, no tiny details under 2 mm.\nTrend cues for 2026 streetwear: oversized heavyweight fits with big back prints; hand-drawn folk patterns mixed with clean grotesk type; retro Indian matchbox-label and travel-poster layouts; Gen-Z text jokes on the sleeve or nape.\nRules: completely original artwork; no existing logos, brands, characters, celebrity faces or meme images; humour in words only. Transparent background, the artwork alone (no T-shirt, no mockup, no watermark), 4500 x 5400 px at 300 dpi, centred with 5% margin.",
+      "mockupPrompt": "Now make a photorealistic e-commerce product photo of exactly that artwork printed on a oversized black hoodie or tee (black tee), worn by a young Indian traveller on a pine-forest ridge in Almora at golden hour, artwork clearly visible and not distorted, natural fabric folds, no other branding, vertical 4:5, 1600 x 2000 px.",
+      "flatPrompt": "Also make a clean flat-lay of the same garment on a light stone floor with a brass Kumaoni lota and a sprig of pine, top-down, soft daylight, 1600 x 2000 px.",
+      "listingFields": [
+        "price (₹, Qikink cost + margin, see claude/shop-product-costs.md)",
+        "sizes and colours (Qikink variants)",
+        "material, GSM, fit and care",
+        "delivery estimate",
+        "alt text"
+      ],
+      "missing": [
+        "not switched to live",
+        "real product mockup photo",
+        "price",
+        "server SKU in worker/lib/shop-catalogue.js (Qikink product + variants)",
+        "image alt text"
+      ]
+    },
+    {
+      "id": "rave-hell",
+      "name": "Rave to Hell",
+      "type": "Rave Series hoodie",
+      "slogan": "It's giving afterparty at 2,000 m.",
+      "designPrompt": "Design an ORIGINAL, print-ready graphic for a RoamWise oversized black hoodie or tee (print area 12 x 16 in, back). RoamWise is a travel brand from Almora, Kumaon (Uttarakhand, India).\nMain line of text, spelled EXACTLY: \"It's giving afterparty at 2,000 m.\". Secondary small text, exactly: \"RAVE TO HELL\". No other words, no fake letters.\nCulture to draw from (respectfully, accurately): monsoon thunderstorm over the Kosi valley, lightning drawn in Aipan line style.\nComposition: crimson storm clouds, geometric gateway glowing, lightning in white Aipan strokes. Placement: back 12 x 14 in.\nColours: black hoodie; crimson #DC2626, ember #F97316, white. Use at most 6 flat colours, crisp vector-like edges, no gradients that cannot print, no tiny details under 2 mm.\nTrend cues for 2026 streetwear: oversized heavyweight fits with big back prints; hand-drawn folk patterns mixed with clean grotesk type; retro Indian matchbox-label and travel-poster layouts; Gen-Z text jokes on the sleeve or nape.\nRules: completely original artwork; no existing logos, brands, characters, celebrity faces or meme images; humour in words only. Transparent background, the artwork alone (no T-shirt, no mockup, no watermark), 4500 x 5400 px at 300 dpi, centred with 5% margin.",
+      "mockupPrompt": "Now make a photorealistic e-commerce product photo of exactly that artwork printed on a oversized black hoodie or tee (black hoodie), worn by a young Indian traveller on a pine-forest ridge in Almora at golden hour, artwork clearly visible and not distorted, natural fabric folds, no other branding, vertical 4:5, 1600 x 2000 px.",
+      "flatPrompt": "Also make a clean flat-lay of the same garment on a light stone floor with a brass Kumaoni lota and a sprig of pine, top-down, soft daylight, 1600 x 2000 px.",
+      "listingFields": [
+        "price (₹, Qikink cost + margin, see claude/shop-product-costs.md)",
+        "sizes and colours (Qikink variants)",
+        "material, GSM, fit and care",
+        "delivery estimate",
+        "alt text"
+      ],
+      "missing": [
+        "not switched to live",
+        "real product mockup photo",
+        "price",
+        "server SKU in worker/lib/shop-catalogue.js (Qikink product + variants)",
+        "image alt text"
+      ]
+    },
+    {
+      "id": "rave-dream",
+      "name": "Rave to Dream",
+      "type": "Rave Series relaxed tee",
+      "slogan": "Out of office. Into orbit.",
+      "designPrompt": "Design an ORIGINAL, print-ready graphic for a RoamWise oversized black hoodie or tee (print area 12 x 16 in, back). RoamWise is a travel brand from Almora, Kumaon (Uttarakhand, India).\nMain line of text, spelled EXACTLY: \"Out of office. Into orbit.\". Secondary small text, exactly: \"RAVE TO DREAM\". No other words, no fake letters.\nCulture to draw from (respectfully, accurately): moonlit ridges of Binsar, fireflies, nebula sky.\nComposition: dreamy nebula waves rising from ridge line, floating fireflies as dots. Placement: back 12 x 16 in; sleeve 'Do not disturb: dreaming'.\nColours: navy tee #111827; blue #60A5FA, violet #A78BFA, moon cream #FEF3C7. Use at most 6 flat colours, crisp vector-like edges, no gradients that cannot print, no tiny details under 2 mm.\nTrend cues for 2026 streetwear: oversized heavyweight fits with big back prints; hand-drawn folk patterns mixed with clean grotesk type; retro Indian matchbox-label and travel-poster layouts; Gen-Z text jokes on the sleeve or nape.\nRules: completely original artwork; no existing logos, brands, characters, celebrity faces or meme images; humour in words only. Transparent background, the artwork alone (no T-shirt, no mockup, no watermark), 4500 x 5400 px at 300 dpi, centred with 5% margin.",
+      "mockupPrompt": "Now make a photorealistic e-commerce product photo of exactly that artwork printed on a oversized black hoodie or tee (navy tee #111827), worn by a young Indian traveller on a pine-forest ridge in Almora at golden hour, artwork clearly visible and not distorted, natural fabric folds, no other branding, vertical 4:5, 1600 x 2000 px.",
+      "flatPrompt": "Also make a clean flat-lay of the same garment on a light stone floor with a brass Kumaoni lota and a sprig of pine, top-down, soft daylight, 1600 x 2000 px.",
+      "listingFields": [
+        "price (₹, Qikink cost + margin, see claude/shop-product-costs.md)",
+        "sizes and colours (Qikink variants)",
+        "material, GSM, fit and care",
+        "delivery estimate",
+        "alt text"
+      ],
+      "missing": [
+        "not switched to live",
+        "real product mockup photo",
+        "price",
+        "server SKU in worker/lib/shop-catalogue.js (Qikink product + variants)",
+        "image alt text"
+      ]
+    },
+    {
+      "id": "rave-spell",
+      "name": "Rave to Spell",
+      "type": "Rave Series oversized tee",
+      "slogan": "Under a bass spell. Do not disturb.",
+      "designPrompt": "Design an ORIGINAL, print-ready graphic for a RoamWise oversized black hoodie or tee (print area 12 x 16 in, back). RoamWise is a travel brand from Almora, Kumaon (Uttarakhand, India).\nMain line of text, spelled EXACTLY: \"Under a bass spell. Do not disturb.\". Secondary small text, exactly: \"RAVE TO SPELL\". No other words, no fake letters.\nCulture to draw from (respectfully, accurately): circular sigil built from Aipan chowki geometry and star map of the Kumaon winter sky.\nComposition: glowing illusion eye in a circular sigil, intricate cosmic lines, original. Placement: back 12 x 12 in; front pocket sigil.\nColours: black tee; teal #2DD4BF, violet #7C3AED, gold #FBBF24. Use at most 6 flat colours, crisp vector-like edges, no gradients that cannot print, no tiny details under 2 mm.\nTrend cues for 2026 streetwear: oversized heavyweight fits with big back prints; hand-drawn folk patterns mixed with clean grotesk type; retro Indian matchbox-label and travel-poster layouts; Gen-Z text jokes on the sleeve or nape.\nRules: completely original artwork; no existing logos, brands, characters, celebrity faces or meme images; humour in words only. Transparent background, the artwork alone (no T-shirt, no mockup, no watermark), 4500 x 5400 px at 300 dpi, centred with 5% margin.",
+      "mockupPrompt": "Now make a photorealistic e-commerce product photo of exactly that artwork printed on a oversized black hoodie or tee (black tee), worn by a young Indian traveller on a pine-forest ridge in Almora at golden hour, artwork clearly visible and not distorted, natural fabric folds, no other branding, vertical 4:5, 1600 x 2000 px.",
+      "flatPrompt": "Also make a clean flat-lay of the same garment on a light stone floor with a brass Kumaoni lota and a sprig of pine, top-down, soft daylight, 1600 x 2000 px.",
+      "listingFields": [
+        "price (₹, Qikink cost + margin, see claude/shop-product-costs.md)",
+        "sizes and colours (Qikink variants)",
+        "material, GSM, fit and care",
+        "delivery estimate",
+        "alt text"
+      ],
+      "missing": [
+        "not switched to live",
+        "real product mockup photo",
+        "price",
+        "server SKU in worker/lib/shop-catalogue.js (Qikink product + variants)",
+        "image alt text"
+      ]
+    },
+    {
+      "id": "rave-heaven",
+      "name": "Rave to Heaven",
+      "type": "Rave Series sweatshirt",
+      "slogan": "Heaven is a ridge with good speakers.",
+      "designPrompt": "Design an ORIGINAL, print-ready graphic for a RoamWise oversized black hoodie or tee (print area 12 x 16 in, back). RoamWise is a travel brand from Almora, Kumaon (Uttarakhand, India).\nMain line of text, spelled EXACTLY: \"Heaven is a ridge with good speakers.\". Secondary small text, exactly: \"RAVE TO HEAVEN\". No other words, no fake letters.\nCulture to draw from (respectfully, accurately): Trishul and Nanda Devi peaks at sunrise from Kausani (no religious symbols drawn, only mountains and light).\nComposition: cloud-lit peaks, gold horizon, speaker stacks shaped like pagoda temples' roof lines (abstract, not a temple). Placement: front 11 x 9 in.\nColours: sky-blue sweatshirt #BFDBFE base art; gold #F59E0B, white. Use at most 6 flat colours, crisp vector-like edges, no gradients that cannot print, no tiny details under 2 mm.\nTrend cues for 2026 streetwear: oversized heavyweight fits with big back prints; hand-drawn folk patterns mixed with clean grotesk type; retro Indian matchbox-label and travel-poster layouts; Gen-Z text jokes on the sleeve or nape.\nRules: completely original artwork; no existing logos, brands, characters, celebrity faces or meme images; humour in words only. Transparent background, the artwork alone (no T-shirt, no mockup, no watermark), 4500 x 5400 px at 300 dpi, centred with 5% margin.",
+      "mockupPrompt": "Now make a photorealistic e-commerce product photo of exactly that artwork printed on a oversized black hoodie or tee (sky-blue sweatshirt #BFDBFE base art), worn by a young Indian traveller on a pine-forest ridge in Almora at golden hour, artwork clearly visible and not distorted, natural fabric folds, no other branding, vertical 4:5, 1600 x 2000 px.",
+      "flatPrompt": "Also make a clean flat-lay of the same garment on a light stone floor with a brass Kumaoni lota and a sprig of pine, top-down, soft daylight, 1600 x 2000 px.",
+      "listingFields": [
+        "price (₹, Qikink cost + margin, see claude/shop-product-costs.md)",
+        "sizes and colours (Qikink variants)",
+        "material, GSM, fit and care",
+        "delivery estimate",
+        "alt text"
+      ],
+      "missing": [
+        "not switched to live",
+        "real product mockup photo",
+        "price",
+        "server SKU in worker/lib/shop-catalogue.js (Qikink product + variants)",
+        "image alt text"
+      ]
+    },
+    {
+      "id": "rave-rise",
+      "name": "Rave to Rise",
+      "type": "Rave Series graphic tee",
+      "slogan": "Sun's up. We're still up.",
+      "designPrompt": "Design an ORIGINAL, print-ready graphic for a RoamWise oversized black hoodie or tee (print area 12 x 16 in, back). RoamWise is a travel brand from Almora, Kumaon (Uttarakhand, India).\nMain line of text, spelled EXACTLY: \"Sun's up. We're still up.\". Secondary small text, exactly: \"RAVE TO RISE\". No other words, no fake letters.\nCulture to draw from (respectfully, accurately): sunrise over the Himalaya from Almora's Kasar Devi ridge.\nComposition: big rising sun with scarlet mountain outlines and bold upward speed lines. Placement: back 12 x 16 in.\nColours: black tee; scarlet #EF4444, sun #FBBF24, cream. Use at most 6 flat colours, crisp vector-like edges, no gradients that cannot print, no tiny details under 2 mm.\nTrend cues for 2026 streetwear: oversized heavyweight fits with big back prints; hand-drawn folk patterns mixed with clean grotesk type; retro Indian matchbox-label and travel-poster layouts; Gen-Z text jokes on the sleeve or nape.\nRules: completely original artwork; no existing logos, brands, characters, celebrity faces or meme images; humour in words only. Transparent background, the artwork alone (no T-shirt, no mockup, no watermark), 4500 x 5400 px at 300 dpi, centred with 5% margin.",
+      "mockupPrompt": "Now make a photorealistic e-commerce product photo of exactly that artwork printed on a oversized black hoodie or tee (black tee), worn by a young Indian traveller on a pine-forest ridge in Almora at golden hour, artwork clearly visible and not distorted, natural fabric folds, no other branding, vertical 4:5, 1600 x 2000 px.",
+      "flatPrompt": "Also make a clean flat-lay of the same garment on a light stone floor with a brass Kumaoni lota and a sprig of pine, top-down, soft daylight, 1600 x 2000 px.",
+      "listingFields": [
+        "price (₹, Qikink cost + margin, see claude/shop-product-costs.md)",
+        "sizes and colours (Qikink variants)",
+        "material, GSM, fit and care",
+        "delivery estimate",
+        "alt text"
+      ],
+      "missing": [
+        "not switched to live",
+        "real product mockup photo",
+        "price",
+        "server SKU in worker/lib/shop-catalogue.js (Qikink product + variants)",
+        "image alt text"
+      ]
+    },
+    {
+      "id": "rave-realm",
+      "name": "Rave to Realm",
+      "type": "Rave Series hoodie",
+      "slogan": "Exit the algorithm. Enter the realm.",
+      "designPrompt": "Design an ORIGINAL, print-ready graphic for a RoamWise oversized black hoodie or tee (print area 12 x 16 in, back). RoamWise is a travel brand from Almora, Kumaon (Uttarakhand, India).\nMain line of text, spelled EXACTLY: \"Exit the algorithm. Enter the realm.\". Secondary small text, exactly: \"RAVE TO REALM\". No other words, no fake letters.\nCulture to draw from (respectfully, accurately): deodar forest of Jageshwar as a portal, gold star map.\nComposition: otherworldly circular portal of forest contours, gold constellations, a lone figure. Placement: back 12 x 14 in; sleeve star map.\nColours: forest hoodie #14532D; gold #EAB308, mint #6EE7B7. Use at most 6 flat colours, crisp vector-like edges, no gradients that cannot print, no tiny details under 2 mm.\nTrend cues for 2026 streetwear: oversized heavyweight fits with big back prints; hand-drawn folk patterns mixed with clean grotesk type; retro Indian matchbox-label and travel-poster layouts; Gen-Z text jokes on the sleeve or nape.\nRules: completely original artwork; no existing logos, brands, characters, celebrity faces or meme images; humour in words only. Transparent background, the artwork alone (no T-shirt, no mockup, no watermark), 4500 x 5400 px at 300 dpi, centred with 5% margin.",
+      "mockupPrompt": "Now make a photorealistic e-commerce product photo of exactly that artwork printed on a oversized black hoodie or tee (forest hoodie #14532D), worn by a young Indian traveller on a pine-forest ridge in Almora at golden hour, artwork clearly visible and not distorted, natural fabric folds, no other branding, vertical 4:5, 1600 x 2000 px.",
+      "flatPrompt": "Also make a clean flat-lay of the same garment on a light stone floor with a brass Kumaoni lota and a sprig of pine, top-down, soft daylight, 1600 x 2000 px.",
+      "listingFields": [
+        "price (₹, Qikink cost + margin, see claude/shop-product-costs.md)",
+        "sizes and colours (Qikink variants)",
+        "material, GSM, fit and care",
+        "delivery estimate",
+        "alt text"
+      ],
+      "missing": [
+        "not switched to live",
+        "real product mockup photo",
+        "price",
+        "server SKU in worker/lib/shop-catalogue.js (Qikink product + variants)",
+        "image alt text"
+      ]
+    },
+    {
+      "id": "rave-rise-buransh-tee",
+      "name": "Rave to Rise × Buransh — Tee",
+      "type": "Oversized graphic T-shirt",
+      "slogan": "Buransh season is my season.",
+      "designPrompt": "Design an ORIGINAL, print-ready graphic for a RoamWise oversized T-shirt (print area 12 x 16 in, front). RoamWise is a travel brand from Almora, Kumaon (Uttarakhand, India).\nMain line of text, spelled EXACTLY: \"Buransh season is my season.\". Secondary small text, exactly: \"RAVE TO RISE × BURANSH\". No other words, no fake letters.\nCulture to draw from (respectfully, accurately): Buransh (rhododendron), Uttarakhand's state tree; its red flowers bloom in spring; buransh juice.\nComposition: mountain sun with a crown of buransh flowers, Aipan sleeve band, front crest. Placement: back 12 x 16 in; front crest 3.5 in; sleeve band.\nColours: off-black tee; buransh red #C81E3A, leaf green #3F6B3A, sun #F59E0B. Use at most 6 flat colours, crisp vector-like edges, no gradients that cannot print, no tiny details under 2 mm.\nTrend cues for 2026 streetwear: oversized heavyweight fits with big back prints; hand-drawn folk patterns mixed with clean grotesk type; retro Indian matchbox-label and travel-poster layouts; Gen-Z text jokes on the sleeve or nape.\nRules: completely original artwork; no existing logos, brands, characters, celebrity faces or meme images; humour in words only. Transparent background, the artwork alone (no T-shirt, no mockup, no watermark), 4500 x 5400 px at 300 dpi, centred with 5% margin.",
+      "mockupPrompt": "Now make a photorealistic e-commerce product photo of exactly that artwork printed on a oversized T-shirt (off-black tee), worn by a young Indian traveller on a pine-forest ridge in Almora at golden hour, artwork clearly visible and not distorted, natural fabric folds, no other branding, vertical 4:5, 1600 x 2000 px.",
+      "flatPrompt": "Also make a clean flat-lay of the same garment on a light stone floor with a brass Kumaoni lota and a sprig of pine, top-down, soft daylight, 1600 x 2000 px.",
+      "listingFields": [
+        "price (₹, Qikink cost + margin, see claude/shop-product-costs.md)",
+        "sizes and colours (Qikink variants)",
+        "material, GSM, fit and care",
+        "delivery estimate",
+        "alt text"
+      ],
+      "missing": [
+        "not switched to live",
+        "real product mockup photo",
+        "price",
+        "server SKU in worker/lib/shop-catalogue.js (Qikink product + variants)"
+      ]
+    },
+    {
+      "id": "rave-rise-buransh-hoodie",
+      "name": "Rave to Rise × Buransh — Hoodie",
+      "type": "Oversized hoodie",
+      "slogan": "Bloom where the bass drops.",
+      "designPrompt": "Design an ORIGINAL, print-ready graphic for a RoamWise oversized hoodie (print area 12 x 14 in, back; small chest crest). RoamWise is a travel brand from Almora, Kumaon (Uttarakhand, India).\nMain line of text, spelled EXACTLY: \"Bloom where the bass drops.\". Secondary small text, exactly: \"BURANSH RISE\". No other words, no fake letters.\nCulture to draw from (respectfully, accurately): same buransh world as the tee; for cold Kumaon nights.\nComposition: large buransh bloom exploding into sound waves on the back, chest emblem, Aipan sleeve band. Placement: back 12 x 14 in; chest 3.5 in.\nColours: black hoodie; buransh red #C81E3A, gold #F59E0B, white. Use at most 6 flat colours, crisp vector-like edges, no gradients that cannot print, no tiny details under 2 mm.\nTrend cues for 2026 streetwear: oversized heavyweight fits with big back prints; hand-drawn folk patterns mixed with clean grotesk type; retro Indian matchbox-label and travel-poster layouts; Gen-Z text jokes on the sleeve or nape.\nRules: completely original artwork; no existing logos, brands, characters, celebrity faces or meme images; humour in words only. Transparent background, the artwork alone (no T-shirt, no mockup, no watermark), 4500 x 5400 px at 300 dpi, centred with 5% margin.",
+      "mockupPrompt": "Now make a photorealistic e-commerce product photo of exactly that artwork printed on a oversized hoodie (black hoodie), worn by a young Indian traveller on a pine-forest ridge in Almora at golden hour, artwork clearly visible and not distorted, natural fabric folds, no other branding, vertical 4:5, 1600 x 2000 px.",
+      "flatPrompt": "Also make a clean flat-lay of the same garment on a light stone floor with a brass Kumaoni lota and a sprig of pine, top-down, soft daylight, 1600 x 2000 px.",
+      "listingFields": [
+        "price (₹, Qikink cost + margin, see claude/shop-product-costs.md)",
+        "sizes and colours (Qikink variants)",
+        "material, GSM, fit and care",
+        "delivery estimate",
+        "alt text"
+      ],
+      "missing": [
+        "not switched to live",
+        "real product mockup photo",
+        "price",
+        "server SKU in worker/lib/shop-catalogue.js (Qikink product + variants)"
+      ]
+    }
+  ]
+}
