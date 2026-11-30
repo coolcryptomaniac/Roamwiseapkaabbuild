@@ -321,8 +321,10 @@ jobs:
         run: npx @capacitor/assets generate --android --iconBackgroundColor '#07090F' --splashBackgroundColor '#07090F' || true
 
       # Android requires a WHITE transparent status-bar silhouette, not the
-      # full-colour launcher JPEG. Trace the two Himalayan peaks from the
-      # official RoamWise mountain logo for a recognisable tiny mark.
+      # full-colour launcher JPEG. Traced from the official RoamWise logo
+      # (resources/icon.png): the gold compass ring with its ticks and the
+      # snow-capped twin Himalayan peaks, tinted logo gold. The Worker also
+      # names this drawable + colour on every FCM message (worker/handlers/push.js).
       # The launcher/splash artwork remains unchanged.
       - name: Brand Android notification status icon
         shell: bash
@@ -334,8 +336,18 @@ jobs:
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="24dp" android:height="24dp"
               android:viewportWidth="24" android:viewportHeight="24">
+              <!-- compass ring -->
+              <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.5"
+                  android:pathData="M3.1,11.6 a8.9,8.9 0 1,0 17.8,0 a8.9,8.9 0 1,0 -17.8,0"/>
+              <!-- compass ticks: north, west, east -->
+              <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.3"
+                  android:pathData="M12,0.6 L12,2.7 M0.9,11.6 L3.1,11.6 M20.9,11.6 L23.1,11.6"/>
+              <!-- snow cap of the tall peak -->
               <path android:fillColor="#FFFFFFFF"
-                  android:pathData="M1.25,20.5 L9.9,7.25 L13.9,13.2 L17.05,9.25 L22.75,20.5 Z"/>
+                  android:pathData="M9.4,7.2 L11.3,10.6 L10.4,10.1 L9.5,10.9 L8.6,10.1 L7.6,10.5 Z"/>
+              <!-- twin Himalayan peaks -->
+              <path android:fillColor="#FFFFFFFF"
+                  android:pathData="M7.15,11.55 L8.55,11.0 L9.5,11.85 L10.45,11.0 L11.75,11.6 L13.35,14.4 L15.4,11.3 L22.2,22.4 L1.8,22.4 Z"/>
           </vector>
           XML
           cat > android/app/src/main/res/values/rw_notifications.xml <<'XML'
@@ -365,6 +377,7 @@ jobs:
           PY
           grep -q 'default_notification_icon' android/app/src/main/AndroidManifest.xml
           grep -q 'android:pathData' android/app/src/main/res/drawable/ic_stat_roamwise.xml
+          grep -q 'compass ring' android/app/src/main/res/drawable/ic_stat_roamwise.xml
           grep -q '@drawable/ic_stat_roamwise' android/app/src/main/AndroidManifest.xml
 
       - name: Ensure required Android permissions
