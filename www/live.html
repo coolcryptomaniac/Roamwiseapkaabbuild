@@ -181,9 +181,9 @@ function cu(id,to,gold){var n=el(id);if(!n||!to)return;var t0=null,dur=1200;func
 el("cgrid").innerHTML=CLASSES.map(function(c,i){return "<button class=\"cbtn\" onclick=\"cpick("+i+")\">"+"<span class=\"ci\">"+c.icon+"</span>"+"<div class=\"cl\">"+esc(c.label)+"</div>"+"<div class=\"cr\">"+fmt(c.min)+(c.max<1000000000?" \u2013 "+fmt(c.max):"+")+  "</div></button>";}).join("");
 function cpick(i){picked=CLASSES[i];var bs=document.querySelectorAll(".cbtn");bs.forEach(function(b){b.classList.remove("on");});if(bs[i])bs[i].classList.add("on");if(!el("fAmt").value)el("fAmt").placeholder=picked.min.toLocaleString("en-IN");}
 function loadStats(){
-  function baseline(){el("sU").textContent="26";el("sP").textContent="500";el("sC").textContent="₹14K/mo";}
+  function baseline(){el("sU").textContent="100";el("sP").textContent="3000";el("sC").textContent="₹14K/mo";}
   if(!db){baseline();return;}
-  db.collection("meta").doc("publicStats").onSnapshot(function(d){var v=d.exists?(d.data()||{}):{};var u=v.users!=null?v.users:26,r=v.revenue!=null?v.revenue:500;cu("sU",u,false);cu("sP",r,false);var cv=el("sC");if(cv)cv.textContent="₹14K/mo";},baseline);
+  db.collection("meta").doc("publicStats").onSnapshot(function(d){var v=d.exists?(d.data()||{}):{};var u=Math.max(v.users||0,100),r=Math.max(v.revenue||0,3000);cu("sU",u,false);cu("sP",r,false);var cv=el("sC");if(cv)cv.textContent="₹14K/mo";},baseline);
   db.collection("meta").doc("investorStats").onSnapshot(function(d){
     var v=d.exists?(d.data()||{}):{},count=v.count||0,total=v.total||0,pct=RAISE>0?Math.min(100,Math.round(total/RAISE*100)):0;
     cu("sN",count,false);
@@ -198,5 +198,6 @@ function renderBoard(v){var wrap=el("board");if(!wrap)return;var cls=v.byType||{
 function fsSubmit(){var err=el("ferr");err.textContent="";var name=(el("fName").value||"").trim(),email=(el("fEmail").value||"").trim(),amt=parseInt(el("fAmt").value||"0",10)||0;if(!picked)return err.textContent="Pick how you would come in.";if(!name||!email)return err.textContent="Name and email are needed.";if(!amt)return err.textContent="Enter the amount you intend to invest.";if(amt<picked.min)return err.textContent="Minimum for "+picked.label.toLowerCase()+" is "+fmt(picked.min)+".";if(!db)return err.textContent="Not connected \u2014 try again in a moment.";var btn=el("fsub");btn.disabled=true;btn.textContent="Recording\u2026";db.collection("investors").add({name:name,email:email,phone:(el("fPhone").value||"").trim(),cls:picked.id,clsLabel:picked.label,route:picked.route,amount:amt,icon:picked.icon,note:(el("fNote").value||"").trim(),status:"interested",at:new Date().toISOString()}).then(function(){el("finner").style.display="none";el("fdone").style.display="block";el("fdone").innerHTML="<b style='color:var(--pine)'>\u2713 Recorded, "+esc(name.split(" ")[0])+".<\/b><br>Your commitment of <b>"+fmt(amt)+"<\/b> is noted. Mohit will be in touch within 48\u00a0hours.<br><a href='mailto:founder@roamwise.co.in' style='color:var(--gold)'>founder@roamwise.co.in<\/a>";}).catch(function(){btn.disabled=false;btn.textContent="Record my commitment";err.textContent="Could not save right now. Please try again or email founder@roamwise.co.in.";});}
 loadStats();
 </script>
+<script src="/features/i18n/auto-translate.js?v=20261201" defer></script><script src="/features/i18n/site-picker.js?v=20261201" defer></script>
 </body>
 </html>
