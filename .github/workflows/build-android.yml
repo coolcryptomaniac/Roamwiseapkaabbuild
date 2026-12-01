@@ -89,6 +89,8 @@ jobs:
             --exclude='tools/' \
             --exclude='worker/' \
             --exclude='assets/audio/' \
+            --exclude='shop/curated-src/' \
+            --exclude='assets/email/' \
             --exclude='assets/roamwise-opening*.gif' \
             --exclude='assets/roamwise-opening*.mp4' \
             --exclude='icons/app-icon-source.png' \
