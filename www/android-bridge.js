@@ -17,6 +17,17 @@
  var wrong=pageFile(location.pathname);
  if(wrong){location.replace(wrong+location.search+location.hash);return;}
  var allowed=new Set(['roamwise.co.in','www.roamwise.co.in']);
+ /* Heavy files the app does not bundle (build-android.yml excludes; ANDROID-SIZE-RULES.md).
+  * Images, fetches and links to them load from the website instead of failing locally. */
+ var SITE='https://www.roamwise.co.in';
+ var REMOTE_ONLY=['/assets/editorial/','/itinerary-library/villages/photos.json','/certificates/files/','/shop/curated-src/','/assets/email/'];
+ function remoteOnly(u){try{var x=new URL(u,location.href);if(x.origin!==location.origin)return '';for(var i=0;i<REMOTE_ONLY.length;i++){if(x.pathname.indexOf(REMOTE_ONLY[i])===0)return SITE+x.pathname+x.search;}}catch(e){}return '';}
+ function fixImg(img){var r=img&&img.tagName==='IMG'&&!img.dataset.rwRemote&&remoteOnly(img.currentSrc||img.src);if(r){img.dataset.rwRemote='1';img.removeAttribute('srcset');img.src=r;}}
+ document.addEventListener('error',function(ev){fixImg(ev.target);},true);
+ function sweep(){var imgs=document.images||[];for(var i=0;i<imgs.length;i++){if(imgs[i].complete&&!imgs[i].naturalWidth)fixImg(imgs[i]);}}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sweep);else sweep();
+ if(window.addEventListener)window.addEventListener('load',sweep);
+ if(window.fetch){var _f=window.fetch;window.fetch=function(input,init){var u=typeof input==='string'?input:(input&&input.url);var r=u&&remoteOnly(u);return _f.call(this,r?r:input,r&&init?Object.assign({},init,{credentials:'omit'}):(r?{credentials:'omit'}:init));};}
  /* Keep in step with the rsync --exclude list in .github/workflows/build-android.yml. */
  var webOnly=new Set(['admin','agent','deck','funding-model','generator','invest','nmims','staff']);
  document.addEventListener('click',function(ev){
@@ -32,6 +43,7 @@
    }
    return;
   }
+  if(url.origin===location.origin&&remoteOnly(url.href)){ev.preventDefault();location.assign(remoteOnly(url.href)+url.hash);return;}
   /* Sections that are not shipped inside the app open on the website instead. */
   if(url.origin===location.origin&&webOnly.has(url.pathname.split('/')[1])){
    ev.preventDefault();
