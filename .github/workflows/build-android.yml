@@ -91,6 +91,9 @@ jobs:
             --exclude='assets/audio/' \
             --exclude='shop/curated-src/' \
             --exclude='assets/email/' \
+            --exclude='assets/editorial/' \
+            --exclude='itinerary-library/villages/photos.json' \
+            --exclude='certificates/files/' \
             --exclude='assets/roamwise-opening*.gif' \
             --exclude='assets/roamwise-opening*.mp4' \
             --exclude='icons/app-icon-source.png' \
@@ -285,6 +288,19 @@ jobs:
           node scripts/inject-android-bridge.cjs
           node --check www/android-bridge.js
           node --test scripts/test-android-navigation.mjs scripts/test-google-services-config.mjs
+
+      - name: Enforce per-file size rule
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Rule (ANDROID-SIZE-RULES.md): no single bundled file above 3 MB, no PNG above 600 KB.
+          BIG=$(find www -type f -size +3M -printf '%s %p\n' | sort -rn)
+          BIGPNG=$(find www -type f -iname '*.png' -size +600k -printf '%s %p\n' | sort -rn)
+          if [[ -n "$BIG$BIGPNG" ]]; then
+            echo "::error::Files too heavy to ship in the app. Serve them from the website/R2 (add to the exclude list and REMOTE_ONLY in android-bridge.js) or compress to WebP:"
+            printf '%s\n%s\n' "$BIG" "$BIGPNG" | awk 'NF{printf "  %.1f MB %s\n", $1/1048576, $2}'
+            exit 1
+          fi
 
       - name: Sync refreshed web assets into Android
         run: npx cap sync android
@@ -502,7 +518,7 @@ jobs:
             exit 1
           fi
 
-          FORBIDDEN='(^|/)assets/public/(promo\.mp4|assets/audio/|assets/roamwise-opening[^/]*\.(gif|mp4)|icons/app-icon-source\.png|admin/|agent/|deck/|invest/|nmims/|staff/|tools/|worker/|vendor/webllm/)|(^|/)[^/]+\.(pdf|docx|md|rules)$'
+          FORBIDDEN='(^|/)assets/public/(shop/curated-src/|assets/email/|assets/editorial/|itinerary-library/villages/photos\.json|certificates/files/|promo\.mp4|assets/audio/|assets/roamwise-opening[^/]*\.(gif|mp4)|icons/app-icon-source\.png|admin/|agent/|deck/|invest/|nmims/|staff/|tools/|worker/|vendor/webllm/)|(^|/)[^/]+\.(pdf|docx|md|rules)$'
           if unzip -Z1 "$APK" | grep -Eiq "$FORBIDDEN"; then
             echo "::error::APK contains assets that must be delivered on demand."
             unzip -Z1 "$APK" | grep -Ei "$FORBIDDEN" | sed -n '1,50p'
@@ -516,6 +532,15 @@ jobs:
 
           APK_BYTES=$(stat -c '%s' "$APK")
           AAB_BYTES=$(stat -c '%s' "$AAB")
+          # App size budget (rules: ANDROID-SIZE-RULES.md). Warn above 45 MB, fail above 60 MB.
+          AAB_MB=$(( AAB_BYTES / 1048576 ))
+          if (( AAB_BYTES > 60*1048576 )); then
+            echo "::error::AAB is ${AAB_MB} MB, over the 60 MB budget. Biggest bundled files:"
+            find www -type f -printf '%s %p\n' | sort -rn | head -15 | awk '{printf "  %.1f MB %s\n", $1/1048576, $2}'
+            exit 1
+          elif (( AAB_BYTES > 45*1048576 )); then
+            echo "::warning::AAB is ${AAB_MB} MB, above the 45 MB comfort line (budget 60 MB). Move heavy assets online."
+          fi
           WEB_BYTES=$(find www -type f -printf '%s\n' | awk '{ total += $1 } END { print total + 0 }')
           REPORT=android/app/build/outputs/roamwise-size-report.txt
           {
