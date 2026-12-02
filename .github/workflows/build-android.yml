@@ -532,14 +532,14 @@ jobs:
 
           APK_BYTES=$(stat -c '%s' "$APK")
           AAB_BYTES=$(stat -c '%s' "$AAB")
-          # App size budget (rules: ANDROID-SIZE-RULES.md). Warn above 45 MB, fail above 60 MB.
+          # App size budget (rules: ANDROID-SIZE-RULES.md). Warn above 80 MB (Booking.com level), fail above 150 MB (MakeMyTrip, the largest top travel app).
           AAB_MB=$(( AAB_BYTES / 1048576 ))
-          if (( AAB_BYTES > 60*1048576 )); then
-            echo "::error::AAB is ${AAB_MB} MB, over the 60 MB budget. Biggest bundled files:"
+          if (( AAB_BYTES > 150*1048576 )); then
+            echo "::error::AAB is ${AAB_MB} MB, over the 150 MB cap. Biggest bundled files:"
             find www -type f -printf '%s %p\n' | sort -rn | head -15 | awk '{printf "  %.1f MB %s\n", $1/1048576, $2}'
             exit 1
-          elif (( AAB_BYTES > 45*1048576 )); then
-            echo "::warning::AAB is ${AAB_MB} MB, above the 45 MB comfort line (budget 60 MB). Move heavy assets online."
+          elif (( AAB_BYTES > 80*1048576 )); then
+            echo "::warning::AAB is ${AAB_MB} MB, above the 80 MB comfort line (cap 150 MB). Move heavy assets online."
           fi
           WEB_BYTES=$(find www -type f -printf '%s\n' | awk '{ total += $1 } END { print total + 0 }')
           REPORT=android/app/build/outputs/roamwise-size-report.txt
