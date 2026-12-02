@@ -6,12 +6,27 @@ The app bundles the website (`coolcryptomaniac/roamwise`) into the APK/AAB. Thes
 ## Budget
 | Check | Limit | What happens |
 |---|---|---|
-| AAB size | 45 MB | Warning in the build log |
-| AAB size | 60 MB | Build fails, lists the 15 biggest files |
+| AAB size | 80 MB | Warning in the build log (Booking.com level) |
+| AAB size | 150 MB | Build fails, lists the 15 biggest files (MakeMyTrip level, the largest top travel app) |
 | Any single bundled file | 3 MB | Build fails |
 | Any bundled PNG | 600 KB | Build fails (convert to WebP) |
 
-For reference (Dec 2026): Trip.com about 54 MB, Booking.com about 73 MB, MakeMyTrip about 120–145 MB.
+The cap matches the largest of the top travel apps (Dec 2026, latest known Android sizes; full APKs,
+the Play download is a little smaller):
+
+| App | Size |
+|---|---|
+| MakeMyTrip | 120–142 MB (2026) |
+| Goibibo | ~133 MB (Nov 2025) |
+| Agoda | ~127 MB (Aug 2025) |
+| Airbnb | ~116 MB (Jun 2026) |
+| Wanderlog | ~75 MB (Play, Dec 2026) |
+| Booking.com | ~73 MB (Play, Dec 2026) |
+| ixigo Trains | ~63 MB (Nov 2025) |
+| Trip.com | ~54 MB (Play, Dec 2026) |
+| EaseMyTrip | ~42 MB (2024) |
+
+Speed matters more than the cap: keep heavy media online even when there is room under it.
 Our AAB was 47 MB on 29 Nov 2026, 78 MB on 30 Nov 2026 (shop print art packed by mistake), and is
 expected to be about 30–35 MB after these rules.
 
