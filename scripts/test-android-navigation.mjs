@@ -18,3 +18,17 @@ test('folder links inside the app open the real page file',()=>{const x=setup();
 test('file links, the home page and app routes are left alone',()=>{const x=setup();assert.equal(x.fire('https://localhost/packages/amor-checkout.html','_self'),false);assert.equal(x.fire('https://localhost/','_self'),false);assert.equal(x.fire('https://localhost/pricing','_self'),false);assert.equal(x.assigned.length,0);});
 test('a folder URL that loaded the home page by mistake is sent to its own page',()=>{const x=setup('/wallet/','?t=abc','#invite');assert.deepEqual(x.replaced,['/wallet/index.html?t=abc#invite']);assert.equal(x.hasClick(),false);const home=setup('/');assert.equal(home.replaced.length,0);assert.equal(home.hasClick(),true);});
 test('sections left out of the app open on the website',()=>{const x=setup();assert.equal(x.fire('https://localhost/invest/','_self'),true);assert.equal(x.fire('https://localhost/staff/index.html',''),true);assert.deepEqual(x.opened,['https://www.roamwise.co.in/invest/','https://www.roamwise.co.in/staff/index.html']);assert.equal(x.assigned.length,0);});
+test('files left out for size load from the website',async()=>{
+ let errFn;const calls=[];const document={addEventListener:(t,fn)=>{if(t==='error')errFn=fn},readyState:'complete',images:[]};
+ const location={href:'https://localhost/index.html',origin:'https://localhost',pathname:'/index.html',search:'',hash:'',assign(){},replace(){}};
+ const window={Capacitor:{isNativePlatform:()=>true,Plugins:{}},fetch:async(u,i)=>{calls.push([u,i]);return 'ok'}};
+ vm.runInNewContext(code,{window,document,location,URL,Set,Object});
+ await window.fetch('https://localhost/itinerary-library/villages/photos.json',{credentials:'omit'});
+ await window.fetch('https://localhost/itinerary-library/villages/manifest.json');
+ assert.equal(calls[0][0],'https://www.roamwise.co.in/itinerary-library/villages/photos.json');
+ assert.equal(calls[1][0],'https://localhost/itinerary-library/villages/manifest.json');
+ const img={tagName:'IMG',dataset:{},src:'https://localhost/assets/editorial/jaipur-india/1.webp',currentSrc:'',removeAttribute(){}};
+ errFn({target:img});assert.equal(img.src,'https://www.roamwise.co.in/assets/editorial/jaipur-india/1.webp');
+ const local={tagName:'IMG',dataset:{},src:'https://localhost/assets/img/x.webp',currentSrc:'',removeAttribute(){}};
+ errFn({target:local});assert.equal(local.src,'https://localhost/assets/img/x.webp');
+});
