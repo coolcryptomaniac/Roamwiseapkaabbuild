@@ -8,22 +8,36 @@
   const API = String(window.RW_SHOP_API || 'https://roamwise-api.founder-f53.workers.dev').replace(/\/$/, '');
   const $ = (id) => document.getElementById(id);
   const ID = /^[a-z0-9-]{1,80}$/;
-  const IMG = /^(https:\/\/(roamwise\.co\.in|www\.roamwise\.co\.in)\/shop\/img\/[a-z0-9-]+\.(jpg|jpeg|png|webp)|https:\/\/[a-z0-9.-]+\/media\/r2\/shop\/designs\/[a-z0-9-]{2,80}\/[a-z0-9-]+\.(jpg|png)|\/shop\/img\/[a-z0-9-]+\.(jpg|jpeg|png|webp))$/;
-  const MAX_LINES = 5;
+  const IMG = /^(https:\/\/(roamwise\.co\.in|www\.roamwise\.co\.in)\/shop\/img\/[a-z0-9-]+\.(jpg|jpeg|png|webp)|https:\/\/[a-z0-9.-]+\/media\/r2\/shop\/designs\/[a-z0-9-]{2,80}\/[a-z0-9-]+\.(jpg|png)(\?v=[a-z0-9]{1,20})?|\/shop\/img\/[a-z0-9-]+\.(jpg|jpeg|png|webp))$/;
+  const MAX_LINES = 20; // bulk orders (server allows 20 lines)
   const money = (p) => '₹' + Math.round(p / 100).toLocaleString('en-IN');
-  const CATS = [['all', '✦', 'All'], ['tees', '👕', 'T-shirts'], ['hoodies', '🧥', 'Hoodies & sweatshirts'], ['mugs', '☕', 'Mugs'], ['cases', '📱', 'Phone cases'], ['caps', '🧢', 'Caps'], ['posters', '🖼', 'Posters'], ['bags', '👜', 'Bags'], ['more', '🎁', 'Accessories']];
-  const COLS = { rave: '⚡ Rave Series', songs: '🎧 KumAIonyX songs', kumaon: '🏔 Kumaon', modern: 'Modern', travel: 'RoamWise', trend: 'Trending', drops: 'New drops', film: '🎬 Film' };
-  const catOf = (t) => (/tee|t-shirt/i.test(t) ? 'tees' : /hoodie|sweatshirt/i.test(t) ? 'hoodies' : /mug/i.test(t) ? 'mugs' : /phone/i.test(t) ? 'cases' : /\bcap\b/i.test(t) ? 'caps' : /poster/i.test(t) ? 'posters' : /tote|bag/i.test(t) ? 'bags' : 'more');
-  const state = { products: [], open: false, cat: 'all', col: 'all', q: '', sort: 'pop', popular: [] };
+  const CATS = [['all', '✦', 'All'], ['tees', '👕', 'T-shirts'], ['hoodies', '🧥', 'Hoodies & jackets'], ['women', '👗', 'Women'], ['kids', '🧒', 'Kids'], ['scarves', '🧣', 'Scarves & bandanas'], ['caps', '🧢', 'Caps & hats'], ['mugs', '☕', 'Mugs & bottles'], ['cases', '📱', 'Phone cases'], ['posters', '🖼', 'Posters'], ['bags', '👜', 'Bags'], ['home', '🏠', 'Home & stationery'], ['pets', '🐾', 'Pets'], ['books', '📚', 'Books'], ['more', '🎁', 'Accessories']];
+  const COLS = { rave: '⚡ Rave Series', songs: '🎧 KumAIonyX songs', kumaon: '🏔 Kumaon', modern: 'Modern', travel: '🧭 Travel India', trend: 'Trending', drops: 'New drops', film: '🎬 Film', slogans: '😂 Pahadi slogans' };
+  const catOf = (t) => (/^book/i.test(t) ? 'books' : /kids/i.test(t) ? 'kids' : /dog|pet /i.test(t) ? 'pets' : /cushion|canvas|notebook/i.test(t) ? 'home' : /bottle/i.test(t) ? 'mugs' : /women|crop top|crop tank|baby tee/i.test(t) ? 'women' : /scarf|stole|bandana/i.test(t) ? 'scarves' : /bucket hat|beanie/i.test(t) ? 'caps' : /tee|t-shirt/i.test(t) ? 'tees' : /hoodie|sweatshirt|jacket/i.test(t) ? 'hoodies' : /mug/i.test(t) ? 'mugs' : /phone/i.test(t) ? 'cases' : /\bcap\b/i.test(t) ? 'caps' : /poster/i.test(t) ? 'posters' : /tote|bag/i.test(t) ? 'bags' : 'more');
+  const state = { products: [], open: false, cat: 'all', col: 'all', price: 'all', q: '', sort: 'pop', popular: [], shown: 0 };
+  /* Price bands in rupees [key, label, min, max]; a band only shows when something in the current view falls in it. */
+  const PRICES = [['u600', 'Under ₹600', 0, 599], ['600', '₹600–999', 600, 999], ['1000', '₹1,000–1,499', 1000, 1499], ['1500', '₹1,500+', 1500, 1e9]];
+  const inBand = (p, k) => { if (k === 'all') return true; const b = PRICES.find(([x]) => x === k); const r = p.pricePaise / 100; return !!b && r >= b[2] && r <= b[3]; };
+  const PAGE = 48; // cards drawn at a time; "Show more" adds the next page (1,000+ items stay fast on phones)
+  /* Filters live in the address bar (?cat=&col=&q=&sort=), so a filtered view can be shared and Back works. */
+  function syncUrl() {
+    try {
+      const u = new URL(location.href);
+      for (const [k, v, d] of [['cat', state.cat, 'all'], ['col', state.col, 'all'], ['price', state.price, 'all'], ['q', state.q.trim(), ''], ['sort', state.sort, 'pop']]) {
+        if (v && v !== d) u.searchParams.set(k, v); else u.searchParams.delete(k);
+      }
+      history.replaceState(null, '', u.pathname + (u.search || '') + u.hash);
+    } catch (_) { /* old browsers: filters still work, just not in the URL */ }
+  }
 
   function norm(p, i, rank) {
     const type = String(p.type || '');
     const full = String(p.name || '');
     return {
-      id: p.id, full, title: full.split(' · ')[0] || full, type, cat: catOf(type + ' ' + full), collection: String(p.collection || ''),
+      id: p.id, full, title: full.includes(' · ') ? full.slice(0, full.lastIndexOf(' · ')) : full, type, cat: catOf(type) === 'more' ? catOf(type + ' ' + full) : catOf(type), collection: String(p.collection || ''),
       pricePaise: Number(p.pricePaise) || 0, image: String(p.image || ''), description: String(p.description || ''),
       variants: Array.isArray(p.variants) ? p.variants.filter((v) => v && ID.test(v.id || '')).map((v) => ({ id: v.id, label: String(v.label || v.id) })) : [],
-      maxQty: Math.max(1, Math.min(10, Number(p.maxQty) || 1)), order: i, pop: rank.indexOf(p.id), auto: !!p.auto,
+      maxQty: Math.max(1, Math.min(50, Number(p.maxQty) || 1)), gallery: (Array.isArray(p.gallery) ? p.gallery : []).filter((u) => IMG.test(u)).slice(0, 6), order: i, pop: rank.indexOf(p.id), auto: !!p.auto, tier: ['premium', 'hot'].includes(p.tier) ? p.tier : 'standard',
     };
   }
   function fromStatic() {
@@ -67,7 +81,12 @@
     const ph = document.createElement('button'); ph.type = 'button'; ph.className = 'ph'; ph.setAttribute('aria-label', 'View ' + p.full);
     const img = document.createElement('img'); img.src = p.image; img.alt = p.full; img.loading = 'lazy'; img.width = 400; img.height = 500;
     ph.append(img);
+    if (p.gallery[0]) { // worn photo on hover (desktop)
+      ph.addEventListener('mouseenter', () => { img.src = p.gallery[0]; }); ph.addEventListener('mouseleave', () => { img.src = p.image; });
+    }
     if (p.pop >= 0 && p.pop < 4) { const b = document.createElement('span'); b.className = 'badge'; b.textContent = p.pop === 0 ? 'Most loved' : 'Trending'; ph.append(b); }
+    else if (p.tier === 'hot') { const b = document.createElement('span'); b.className = 'badge'; b.textContent = 'Bestseller'; ph.append(b); }
+    else if (p.tier === 'premium') { const b = document.createElement('span'); b.className = 'badge premium'; b.textContent = '✦ Premium'; ph.append(b); }
     else if (p.auto && p.order < 12) { const b = document.createElement('span'); b.className = 'badge new'; b.textContent = 'New'; ph.append(b); }
     ph.addEventListener('click', () => openProduct(p.id));
     const info = document.createElement('div'); info.className = 'info';
@@ -83,37 +102,73 @@
   }
   function visible() {
     const q = state.q.toLowerCase().trim();
-    let list = state.products.filter((p) => (state.cat === 'all' || p.cat === state.cat) && (state.col === 'all' || p.collection === state.col)
+    let list = state.products.filter((p) => (state.cat === 'all' || p.cat === state.cat) && (state.col === 'all' || p.collection === state.col) && inBand(p, state.price)
       && (!q || (p.full + ' ' + p.type + ' ' + p.description + ' ' + (COLS[p.collection] || '')).toLowerCase().includes(q)));
     const pop = (p) => (p.pop < 0 ? 999 : p.pop);
     if (state.sort === 'low') list = list.sort((a, b) => a.pricePaise - b.pricePaise);
     else if (state.sort === 'high') list = list.sort((a, b) => b.pricePaise - a.pricePaise);
     else if (state.sort === 'new') list = list.sort((a, b) => (b.auto - a.auto) || a.order - b.order);
+    else if (state.sort === 'best') list = list.sort((a, b) => ((b.tier === 'hot') - (a.tier === 'hot')) || pop(a) - pop(b) || a.order - b.order);
+    else if (state.sort === 'premium') list = list.sort((a, b) => ((b.tier !== 'standard') - (a.tier !== 'standard')) || a.order - b.order);
+    else if (state.sort === 'az') list = list.sort((a, b) => a.title.localeCompare(b.title) || a.pricePaise - b.pricePaise);
     else list = list.sort((a, b) => pop(a) - pop(b) || a.order - b.order);
     return list;
   }
-  function render() {
+  function render(more) {
     const grid = $('grid'), list = visible();
-    grid.replaceChildren(...list.map(card));
+    state.shown = more ? Math.min(list.length, state.shown + PAGE) : Math.min(list.length, PAGE);
+    if (more) grid.append(...list.slice(grid.querySelectorAll('.card[data-product-id]').length, state.shown).map(card)); // promo cards are not products
+    else grid.replaceChildren(...list.slice(0, state.shown).map(card));
     $('empty').hidden = list.length > 0;
-    $('count').textContent = list.length + ' design' + (list.length === 1 ? '' : 's') + (state.open ? ' · printed for you after you order' : ' · order on WhatsApp');
+    const filtered = state.cat !== 'all' || state.col !== 'all' || state.price !== 'all' || state.q.trim();
+    $('count').textContent = list.length.toLocaleString('en-IN') + ' item' + (list.length === 1 ? '' : 's') + (state.open ? ' · printed for you after you order' : ' · order on WhatsApp');
+    const m = $('more');
+    if (m) { m.hidden = state.shown >= list.length; m.textContent = 'Show more (' + (list.length - state.shown).toLocaleString('en-IN') + ' left)'; }
+    const c = $('clear'); if (c) c.hidden = !filtered;
+    if (!more) syncUrl();
+  }
+  function clearFilters() {
+    state.cat = 'all'; state.col = 'all'; state.price = 'all'; state.q = ''; $('q').value = '';
+    chips(); render();
+  }
+  function priceChips() {
+    const box = $('prices'); if (!box) return;
+    box.replaceChildren();
+    const base = state.products.filter((p) => (state.cat === 'all' || p.cat === state.cat) && (state.col === 'all' || p.collection === state.col));
+    const bands = PRICES.filter(([k]) => base.some((p) => inBand(p, k)));
+    if (bands.length < 2 && state.price === 'all') { box.hidden = true; return; }
+    box.hidden = false;
+    [['all', 'Any price'], ...bands].forEach(([k, label]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.price = k; b.textContent = label + ' ';
+      const n = document.createElement('small'); n.className = 'n'; n.textContent = String(base.filter((p) => inBand(p, k)).length); b.append(n);
+      b.setAttribute('aria-pressed', String(state.price === k));
+      b.addEventListener('click', () => { state.price = k; chips(); render(); });
+      box.append(b);
+    });
   }
   function chips() {
+    const inCol = state.products.filter((p) => state.col === 'all' || p.collection === state.col);
+    const catN = (k) => (k === 'all' ? inCol.length : inCol.filter((p) => p.cat === k).length);
     const used = new Set(state.products.map((p) => p.cat));
     const cats = $('cats'); cats.replaceChildren();
     CATS.filter(([k]) => k === 'all' || used.has(k)).forEach(([k, icon, label]) => {
       const b = document.createElement('button'); b.type = 'button'; b.dataset.cat = k; b.setAttribute('aria-pressed', String(state.cat === k));
-      const i = document.createElement('i'); i.textContent = icon; b.append(i, document.createTextNode(label));
-      b.addEventListener('click', () => { state.cat = k; cats.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); render(); });
+      const i = document.createElement('i'); i.textContent = icon;
+      const n = document.createElement('small'); n.className = 'n'; n.textContent = String(catN(k));
+      b.append(i, document.createTextNode(label + ' '), n);
+      b.addEventListener('click', () => { state.cat = k; chips(); render(); });
       cats.append(b);
     });
+    priceChips();
     const cols = $('cols'); cols.replaceChildren();
     const have = [...new Set(state.products.map((p) => p.collection))].filter((c) => COLS[c]);
     if (have.length < 2) { cols.hidden = true; return; }
     ['all', ...have].forEach((k) => {
-      const b = document.createElement('button'); b.type = 'button'; b.dataset.col = k; b.textContent = k === 'all' ? 'All collections' : COLS[k];
+      const inCat = state.products.filter((p) => (state.cat === 'all' || p.cat === state.cat) && (k === 'all' || p.collection === k)).length;
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.col = k; b.textContent = (k === 'all' ? 'All collections' : COLS[k]) + ' ';
+      const n = document.createElement('small'); n.className = 'n'; n.textContent = String(inCat); b.append(n);
       b.setAttribute('aria-pressed', String(state.col === k));
-      b.addEventListener('click', () => { state.col = k; cols.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); render(); });
+      b.addEventListener('click', () => { state.col = k; chips(); render(); });
       cols.append(b);
     });
   }
@@ -166,7 +221,7 @@
   /* ---------- product sheet ---------- */
   let cur = null, size = '', qty = 1;
   function openSheet(el) { el.hidden = false; document.body.style.overflow = 'hidden'; const f = el.querySelector('button,input'); if (f) f.focus({ preventScroll: true }); }
-  function closeSheet(el) { el.hidden = true; if ($('pv').hidden && $('buy').hidden) document.body.style.overflow = ''; }
+  function closeSheet(el) { el.hidden = true; if ($('pv').hidden && $('buy').hidden && (!$('req') || $('req').hidden)) document.body.style.overflow = ''; }
   document.addEventListener('click', (e) => { const x = e.target.closest('[data-close]'); if (x) closeSheet(x.closest('.sheet')); else if (e.target.classList && e.target.classList.contains('sheet')) closeSheet(e.target); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('.sheet:not([hidden])').forEach(closeSheet); });
   function openProduct(id) {
@@ -174,6 +229,16 @@
     cur = p; qty = 1; size = p.variants.length === 1 ? p.variants[0].id : '';
     count(p.id);
     $('pv-img').src = p.image; $('pv-img').alt = p.full;
+    const thumbs = $('pv-thumbs');
+    if (thumbs) {
+      thumbs.replaceChildren(); thumbs.hidden = !p.gallery.length;
+      [p.image, ...p.gallery].forEach((src, i) => {
+        const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', i ? 'Worn photo ' + i : 'Product photo'); b.setAttribute('aria-pressed', String(!i));
+        const im = document.createElement('img'); im.src = src; im.alt = ''; im.loading = 'lazy'; im.width = 64; im.height = 80; b.append(im);
+        b.addEventListener('click', () => { $('pv-img').src = src; thumbs.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); });
+        thumbs.append(b);
+      });
+    }
     $('pv-type').textContent = p.type + (COLS[p.collection] ? ' · ' + COLS[p.collection] : '');
     $('pv-name').textContent = p.title; $('pv-price').textContent = money(p.pricePaise); $('pv-desc').textContent = p.description;
     const sz = $('pv-sizes'); sz.replaceChildren();
@@ -184,7 +249,23 @@
       b.addEventListener('click', () => { size = v.id; sz.querySelectorAll('button').forEach((x) => x.setAttribute('aria-checked', String(x === b))); sync(); });
       sz.append(b);
     });
+    sameDesign(p);
     sync(); openSheet($('pv'));
+  }
+  /* "Also on": the same design as a tee, hoodie, mug, cap… one tap away (grouped by design title). */
+  function sameDesign(p) {
+    const box = $('pv-also'); if (!box) return;
+    box.replaceChildren();
+    const others = state.products.filter((x) => x.id !== p.id && x.title === p.title && x.collection === p.collection).slice(0, 10);
+    box.hidden = !others.length;
+    if (!others.length) return;
+    const h = document.createElement('p'); h.className = 'eyebrow'; h.textContent = 'This design also on'; box.append(h);
+    for (const x of others) {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.also = x.id;
+      b.textContent = x.type + ' · ' + money(x.pricePaise);
+      b.addEventListener('click', () => openProduct(x.id));
+      box.append(b);
+    }
   }
   function sync() {
     $('pv-qty').textContent = String(qty);
@@ -225,14 +306,24 @@
   let qt = null;
   $('q').addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => { state.q = $('q').value; render(); }, 150); });
   $('sort').addEventListener('change', () => { state.sort = $('sort').value; render(); });
+  if ($('more')) $('more').addEventListener('click', () => render(true));
+  if ($('clear')) $('clear').addEventListener('click', clearFilters);
+  if ($('clear2')) $('clear2').addEventListener('click', clearFilters);
 
-  window.RWShop = { ready, find, bag, money, isOpen: () => state.open, products: () => state.products.slice(), openProduct, openBag };
+  window.RWShop = { ready, find, bag, money, isOpen: () => state.open, products: () => state.products.slice(), openProduct, openBag, openSheet, current: () => (cur ? cur.id : null) };
   ready.then(() => {
     const lines = bag.get().filter((l) => { const p = find(l.id); return p && p.variants.some((v) => v.id === l.variant); });
     bag.set(lines);
-    const col = new URLSearchParams(location.search).get('col');
+    const qs = new URLSearchParams(location.search);
+    const col = qs.get('col'), cat = qs.get('cat'), q = qs.get('q'), sort = qs.get('sort'), price = qs.get('price');
     if (col && COLS[col] && state.products.some((p) => p.collection === col)) state.col = col; // ?col=film from the home banner
+    if (cat && CATS.some(([k]) => k === cat) && state.products.some((p) => p.cat === cat)) state.cat = cat;
+    if (price && PRICES.some(([k]) => k === price)) state.price = price;
+    if (q) { state.q = q.slice(0, 60); $('q').value = state.q; }
+    if (sort && ['pop', 'new', 'low', 'high', 'best', 'premium', 'az'].includes(sort)) { state.sort = sort; $('sort').value = sort; }
     hero(); chips(); popularShelf(); render(); badge();
+    if (location.hash === '#bag') openBag(); // from the media shop's 'Buy direct'
+    const pid = qs.get('p'); if (pid && ID.test(pid) && find(pid)) openProduct(pid); // shared product link
     const want = new URLSearchParams(location.search).get('buy');
     if (want && ID.test(want) && find(want)) openProduct(want);
     window.dispatchEvent(new Event('rw-shop-ready'));

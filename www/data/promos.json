@@ -33,6 +33,36 @@
    "end": "2027-02-28"
   },
   {
+   "id": "shop-roamwise10",
+   "kind": "shop",
+   "title": "10% off your first RoamWise merch",
+   "text": "Use code ROAMWISE10 at checkout. Tees, hoodies, women's crop tops, scarves, caps, mugs and posters, printed to order in India.",
+   "cta": "Shop with ROAMWISE10",
+   "href": "/shop/?code=ROAMWISE10",
+   "image": "/shop/img/kumaionyx-drop.webp",
+   "badge": "Code ROAMWISE10",
+   "theme": "night",
+   "priority": 94,
+   "weight": 5,
+   "start": "2026-12-03",
+   "end": "2027-03-31"
+  },
+  {
+   "id": "media-shop",
+   "kind": "shop",
+   "title": "New: RoamWise Media",
+   "text": "Stream our Himalayan AI music, watch the film drop, and buy Yuga: The Silicon Age and more, printed and shipped to you.",
+   "cta": "Open the media shop",
+   "href": "/media-shop/",
+   "image": "/shop/img/film-drop.webp",
+   "badge": "Music · Films · Books",
+   "theme": "night",
+   "priority": 93,
+   "weight": 5,
+   "start": "2026-12-03",
+   "end": "2027-03-31"
+  },
+  {
    "id": "kumaionyx-tees",
    "kind": "shop",
    "title": "New drop: KumAIonyX & Kumaon tees",
