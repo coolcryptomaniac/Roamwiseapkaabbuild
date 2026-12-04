@@ -42,7 +42,7 @@ expected to be about 30–35 MB after these rules.
    in `android-bridge.js`.
 
 ## Served online in the app (not bundled)
-`shop/curated-src/`, `assets/email/`, `assets/editorial/`, `itinerary-library/villages/photos.json`,
+`shop/curated-src/`, `shop/ads/` and `media-shop/ads/` (ad reels), `assets/email/`, `assets/editorial/`, `itinerary-library/villages/photos.json`,
 `certificates/files/`, plus the earlier website-only sections, `assets/audio/`, `promo.mp4`,
 the opening animation and `vendor/webllm/`.
 

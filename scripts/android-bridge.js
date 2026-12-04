@@ -20,9 +20,9 @@
  /* Heavy files the app does not bundle (build-android.yml excludes; ANDROID-SIZE-RULES.md).
   * Images, fetches and links to them load from the website instead of failing locally. */
  var SITE='https://www.roamwise.co.in';
- var REMOTE_ONLY=['/assets/editorial/','/itinerary-library/villages/photos.json','/certificates/files/','/shop/curated-src/','/assets/email/'];
+ var REMOTE_ONLY=['/assets/editorial/','/itinerary-library/villages/photos.json','/certificates/files/','/shop/curated-src/','/assets/email/','/shop/ads/','/media-shop/ads/'];
  function remoteOnly(u){try{var x=new URL(u,location.href);if(x.origin!==location.origin)return '';for(var i=0;i<REMOTE_ONLY.length;i++){if(x.pathname.indexOf(REMOTE_ONLY[i])===0)return SITE+x.pathname+x.search;}}catch(e){}return '';}
- function fixImg(img){var r=img&&img.tagName==='IMG'&&!img.dataset.rwRemote&&remoteOnly(img.currentSrc||img.src);if(r){img.dataset.rwRemote='1';img.removeAttribute('srcset');img.src=r;}}
+ function fixImg(img){var t=img&&img.tagName;if(!t||!/^(IMG|VIDEO|SOURCE)$/.test(t)||(img.dataset&&img.dataset.rwRemote))return;var r=remoteOnly(img.currentSrc||img.src||img.getAttribute('src')||'');if(!r)return;img.dataset.rwRemote='1';if(t==='IMG')img.removeAttribute('srcset');img.src=r;if(t==='SOURCE'&&img.parentNode&&img.parentNode.load)img.parentNode.load();}
  document.addEventListener('error',function(ev){fixImg(ev.target);},true);
  function sweep(){var imgs=document.images||[];for(var i=0;i<imgs.length;i++){if(imgs[i].complete&&!imgs[i].naturalWidth)fixImg(imgs[i]);}}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sweep);else sweep();
