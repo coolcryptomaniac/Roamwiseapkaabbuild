@@ -94,6 +94,8 @@ jobs:
             --exclude='assets/editorial/' \
             --exclude='itinerary-library/villages/photos.json' \
             --exclude='certificates/files/' \
+            --exclude='shop/ads/' \
+            --exclude='media-shop/ads/' \
             --exclude='assets/roamwise-opening*.gif' \
             --exclude='assets/roamwise-opening*.mp4' \
             --exclude='icons/app-icon-source.png' \
@@ -518,7 +520,7 @@ jobs:
             exit 1
           fi
 
-          FORBIDDEN='(^|/)assets/public/(shop/curated-src/|assets/email/|assets/editorial/|itinerary-library/villages/photos\.json|certificates/files/|promo\.mp4|assets/audio/|assets/roamwise-opening[^/]*\.(gif|mp4)|icons/app-icon-source\.png|admin/|agent/|deck/|invest/|nmims/|staff/|tools/|worker/|vendor/webllm/)|(^|/)[^/]+\.(pdf|docx|md|rules)$'
+          FORBIDDEN='(^|/)assets/public/(shop/curated-src/|shop/ads/|media-shop/ads/|assets/email/|assets/editorial/|itinerary-library/villages/photos\.json|certificates/files/|promo\.mp4|assets/audio/|assets/roamwise-opening[^/]*\.(gif|mp4)|icons/app-icon-source\.png|admin/|agent/|deck/|invest/|nmims/|staff/|tools/|worker/|vendor/webllm/)|(^|/)[^/]+\.(pdf|docx|md|rules)$'
           if unzip -Z1 "$APK" | grep -Eiq "$FORBIDDEN"; then
             echo "::error::APK contains assets that must be delivered on demand."
             unzip -Z1 "$APK" | grep -Ei "$FORBIDDEN" | sed -n '1,50p'
