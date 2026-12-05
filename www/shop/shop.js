@@ -11,7 +11,7 @@
   const IMG = /^(https:\/\/(roamwise\.co\.in|www\.roamwise\.co\.in)\/shop\/img\/[a-z0-9-]+\.(jpg|jpeg|png|webp)|https:\/\/[a-z0-9.-]+\/media\/r2\/shop\/designs\/[a-z0-9-]{2,80}\/[a-z0-9-]+\.(jpg|png)(\?v=[a-z0-9]{1,20})?|\/shop\/img\/[a-z0-9-]+\.(jpg|jpeg|png|webp))$/;
   const MAX_LINES = 20; // bulk orders (server allows 20 lines)
   const money = (p) => '₹' + Math.round(p / 100).toLocaleString('en-IN');
-  const CATS = [['all', '✦', 'All'], ['tees', '👕', 'T-shirts'], ['hoodies', '🧥', 'Hoodies & jackets'], ['women', '👗', 'Women'], ['kids', '🧒', 'Kids'], ['scarves', '🧣', 'Scarves & bandanas'], ['caps', '🧢', 'Caps & hats'], ['mugs', '☕', 'Mugs & bottles'], ['cases', '📱', 'Phone cases'], ['posters', '🖼', 'Posters'], ['bags', '👜', 'Bags'], ['home', '🏠', 'Home & stationery'], ['pets', '🐾', 'Pets'], ['books', '📚', 'Books'], ['more', '🎁', 'Accessories']];
+  const CATS = [['all', '✦', 'All'], ['tees', '👕', 'T-shirts'], ['hoodies', '🧥', 'Hoodies & jackets'], ['women', '👗', 'Women'], ['kids', '🧒', 'Kids'], ['scarves', '🧣', 'Scarves & bandanas'], ['caps', '🧢', 'Caps & beanies'], ['mugs', '☕', 'Mugs & bottles'], ['cases', '📱', 'Phone cases'], ['posters', '🖼', 'Posters'], ['bags', '👜', 'Bags'], ['home', '🏠', 'Home & stationery'], ['pets', '🐾', 'Pets'], ['books', '📚', 'Books'], ['more', '🎁', 'Accessories']];
   const COLS = { rave: '⚡ Rave Series', songs: '🎧 KumAIonyX songs', kumaon: '🏔 Kumaon', modern: 'Modern', travel: '🧭 Travel India', trend: 'Trending', drops: 'New drops', film: '🎬 Film', slogans: '😂 Pahadi slogans' };
   const catOf = (t) => (/^book/i.test(t) ? 'books' : /kids/i.test(t) ? 'kids' : /dog|pet /i.test(t) ? 'pets' : /cushion|canvas|notebook/i.test(t) ? 'home' : /bottle/i.test(t) ? 'mugs' : /women|crop top|crop tank|baby tee/i.test(t) ? 'women' : /scarf|stole|bandana/i.test(t) ? 'scarves' : /bucket hat|beanie/i.test(t) ? 'caps' : /tee|t-shirt/i.test(t) ? 'tees' : /hoodie|sweatshirt|jacket/i.test(t) ? 'hoodies' : /mug/i.test(t) ? 'mugs' : /phone/i.test(t) ? 'cases' : /\bcap\b/i.test(t) ? 'caps' : /poster/i.test(t) ? 'posters' : /tote|bag/i.test(t) ? 'bags' : 'more');
   const state = { products: [], open: false, cat: 'all', col: 'all', price: 'all', q: '', sort: 'pop', popular: [], shown: 0 };
@@ -65,7 +65,48 @@
     remove(i) { const l = bag.get(); l.splice(i, 1); bag.set(l); },
     clear() { bag.set([]); },
   };
-  const find = (id) => state.products.find((p) => p.id === id);
+  /* personalised one-offs (personal.js): kept on this device, never in the public grid */
+  const PZ = /^auto-\d{8}-pz-[a-z2-9]{10}$/;
+  const personal = (() => { try { const a = JSON.parse(localStorage.getItem('rwShopPersonal') || '[]'); return Array.isArray(a) ? a.filter((p) => p && PZ.test(p.id || '')).slice(-40) : []; } catch (_) { return []; } })();
+  const SWATCH = { Black: '#111', 'Navy Blue': '#1f2a4d', Maroon: '#6b1a2a', 'Bottle Green': '#1e4d36', 'Petrol Blue': '#1d4e5f', Purple: '#5b2a86', Charcoal: '#3a3a40',
+    'Royal Blue': '#2a4fb8', Red: '#c4262e', White: '#fafafa', 'Off White': '#f1ece0', Lavender: '#c9b8e8', 'Baby Pink': '#f6c8d4', 'Grey Melange': '#b9b9bd', 'Baby Blue': '#b9d8f2', Mint: '#bfeedd', Yellow: '#f4d03f', Beige: '#e5d3b3', Pink: '#f19bb8' };
+  /* Colour preview (5 Dec 2026): the product photo is of the black garment; for another colour the dark garment pixels
+   * are re-coloured on a canvas (the folds keep their shading, the print stays as it is). Media sends CORS *. */
+  const tinted = new Map();
+  function tint(src, hex) {
+    const key = src + '|' + hex; if (tinted.has(key)) return tinted.get(key);
+    const job = new Promise((ok) => {
+      const im = new Image(); im.crossOrigin = 'anonymous';
+      im.onload = () => {
+        try {
+          const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+          const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+          const px = x.getImageData(0, 0, c.width, c.height), a = px.data;
+          const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+          for (let i = 0; i < a.length; i += 4) {
+            const L = (a[i] * 0.3 + a[i + 1] * 0.59 + a[i + 2] * 0.11) / 255, sat = Math.max(a[i], a[i + 1], a[i + 2]) - Math.min(a[i], a[i + 1], a[i + 2]);
+            if (L > 0.3 || sat > 40) continue; // only the near-black, colourless garment; art and background stay
+            const k = 0.78 + L * 1.9, m = Math.min(1, (0.3 - L) / 0.07);
+            a[i] = a[i] * (1 - m) + Math.min(255, r * k) * m; a[i + 1] = a[i + 1] * (1 - m) + Math.min(255, g * k) * m; a[i + 2] = a[i + 2] * (1 - m) + Math.min(255, b * k) * m;
+          }
+          x.putImageData(px, 0, 0); ok(c.toDataURL('image/jpeg', 0.88));
+        } catch (_) { ok(src); }
+      };
+      im.onerror = () => ok(src); im.src = src;
+    });
+    tinted.set(key, job); return job;
+  }
+  function showColour(p, c) {
+    const hex = SWATCH[c];
+    if (!hex || c === 'Black') { $('pv-img').src = p.image; return; }
+    tint(p.image, hex).then((u) => { if (cur && cur.id === p.id) $('pv-img').src = u; });
+  }
+  const find = (id) => state.products.find((p) => p.id === id) || (PZ.test(String(id)) ? (() => { const r = personal.find((p) => p.id === id); return r ? norm(r, 0, []) : undefined; })() : undefined);
+  function addPersonal(p) {
+    if (!p || !PZ.test(p.id || '')) return;
+    personal.push({ id: p.id, name: p.name, type: p.type, image: p.image, pricePaise: p.pricePaise, maxQty: p.maxQty, description: p.description, collection: 'personal', variants: p.variants });
+    try { localStorage.setItem('rwShopPersonal', JSON.stringify(personal.slice(-40))); } catch (_) { /* private mode: this visit only */ }
+  }
 
   function count(id) { // anonymous "popular now" signal, one per product per page view
     if (!ID.test(id) || count.sent.has(id)) return; count.sent.add(id);
@@ -100,10 +141,21 @@
     row.append(pr, q); info.append(kind, h, row); c.append(ph, info);
     return c;
   }
+  /* Search (5 Dec 2026): every word must match (so "black hoodie" works), with Hindi / Kumaoni / common
+     spellings mapped to the words our titles use. */
+  const SYN = { 'बुरांश': 'buransh', 'बुरांस': 'buransh', burans: 'buransh', rhododendron: 'buransh', 'घुघुती': 'ghughuti', ghughutiya: 'ghughuti', 'घुघू': 'ghughu', ghugu: 'ghughu', owl: 'ghughu',
+    'काफल': 'kafal', kaafal: 'kafal', 'बेड़ु': 'bedu', 'नंदा': 'nanda', 'गोलू': 'golu', 'कौवा': 'kauva', kauwa: 'kauva', crow: 'kauva', 'भट्ट': 'bhatt', 'सिंगोड़ी': 'singori', singodi: 'singori',
+    'पहाड़ी': 'pahadi', pahari: 'pahadi', 'पहाड़': 'pahad', 'कुमाऊं': 'kumaon', kumaoni: 'kumaon', kumaun: 'kumaon', 'अल्मोड़ा': 'almora',
+    tshirt: 'tee', 'tshirts': 'tee', 't-shirt': 'tee', 't-shirts': 'tee', shirt: 'tee', tees: 'tee', 'टी-शर्ट': 'tee', hoody: 'hoodie', hoodies: 'hoodie', sweater: 'sweatshirt', jacket: 'varsity', jackets: 'varsity',
+    'टोपी': 'cap', topi: 'cap', caps: 'cap', hat: 'cap', beanies: 'beanie', mugs: 'mug', cup: 'mug', bottle: 'bottle', bag: 'tote', bags: 'tote', cover: 'phone', case: 'phone', kid: 'kids', child: 'kids', baby: 'kids',
+    women: 'women', ladies: 'women', girl: 'women', girls: 'women', funny: 'slogan', quote: 'slogan', quotes: 'slogan', winter: 'hoodie', gift: 'mug', monkey: 'bandar', snow: 'thand', cold: 'thand' };
+  const words = (q) => q.toLowerCase().split(/[\s,]+/).filter(Boolean).map((w) => SYN[w] || w.replace(/s$/, (m, i) => (w.length > 3 ? '' : m)));
+  function hay(p) { return p._hay || (p._hay = (p.full + ' ' + p.title + ' ' + p.type + ' ' + p.cat + ' ' + p.description + ' ' + p.collection + ' ' + (COLS[p.collection] || '')).toLowerCase()); }
+  function matches(p, q) { const h = hay(p); return words(q).every((w) => h.includes(w)); }
   function visible() {
     const q = state.q.toLowerCase().trim();
     let list = state.products.filter((p) => (state.cat === 'all' || p.cat === state.cat) && (state.col === 'all' || p.collection === state.col) && inBand(p, state.price)
-      && (!q || (p.full + ' ' + p.type + ' ' + p.description + ' ' + (COLS[p.collection] || '')).toLowerCase().includes(q)));
+      && (!q || matches(p, q)));
     const pop = (p) => (p.pop < 0 ? 999 : p.pop);
     if (state.sort === 'low') list = list.sort((a, b) => a.pricePaise - b.pricePaise);
     else if (state.sort === 'high') list = list.sort((a, b) => b.pricePaise - a.pricePaise);
@@ -242,13 +294,47 @@
     $('pv-type').textContent = p.type + (COLS[p.collection] ? ' · ' + COLS[p.collection] : '');
     $('pv-name').textContent = p.title; $('pv-price').textContent = money(p.pricePaise); $('pv-desc').textContent = p.description;
     const sz = $('pv-sizes'); sz.replaceChildren();
-    sz.hidden = p.variants.length < 2;
-    p.variants.forEach((v) => {
-      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.variant = v.id;
-      b.textContent = v.label.split('·').pop().trim(); b.title = v.label; b.setAttribute('aria-checked', String(v.id === size));
-      b.addEventListener('click', () => { size = v.id; sz.querySelectorAll('button').forEach((x) => x.setAttribute('aria-checked', String(x === b))); sync(); });
-      sz.append(b);
+    /* colours (5 Dec 2026): variant labels are "<Colour> · <Size>"; swatches pick the colour, buttons the size */
+    const colourOf = (v) => (v.label.includes('·') ? v.label.split('·')[0].trim() : '');
+    const colours = [...new Set(p.variants.map(colourOf))].filter(Boolean);
+    let pick = colours[0] || '';
+    let cbox = $('pv-colours');
+    if (!cbox) { cbox = document.createElement('div'); cbox.id = 'pv-colours'; cbox.className = 'swatches'; cbox.setAttribute('role', 'radiogroup'); cbox.setAttribute('aria-label', 'Choose a colour'); sz.before(cbox); }
+    cbox.replaceChildren(); cbox.hidden = colours.length < 2;
+    const sizesFor = () => {
+      sz.replaceChildren();
+      const vs = p.variants.filter((v) => colours.length < 2 || colourOf(v) === pick);
+      sz.hidden = vs.length < 2 && colours.length < 2;
+      if (!vs.some((v) => v.id === size)) size = vs.length === 1 ? vs[0].id : '';
+      vs.forEach((v) => {
+        const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.variant = v.id;
+        b.textContent = v.label.split('·').pop().trim(); b.title = v.label; b.setAttribute('aria-checked', String(v.id === size));
+        b.addEventListener('click', () => { size = v.id; sz.querySelectorAll('button').forEach((x) => x.setAttribute('aria-checked', String(x === b))); sync(); });
+        sz.append(b);
+      });
+      sync();
+    };
+    colours.forEach((c) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'swatch'; b.setAttribute('role', 'radio'); b.title = c; b.setAttribute('aria-label', c);
+      b.style.background = SWATCH[c] || '#888'; b.setAttribute('aria-checked', String(c === pick));
+      b.addEventListener('click', () => { pick = c; cbox.querySelectorAll('button').forEach((x) => x.setAttribute('aria-checked', String(x === b))); $('pv-colour-name').textContent = c; sizesFor(); showColour(p, c); });
+      cbox.append(b);
     });
+    if (colours.length > 1) { const n = document.createElement('span'); n.id = 'pv-colour-name'; n.className = 'muted small'; n.textContent = pick; cbox.append(n); }
+    sizesFor();
+    /* Myntra-style size chart (chest, inches; Qikink's garment sheets) for the garments we have numbers for */
+    let sc = $('pv-sizechart'); if (sc) sc.remove();
+    const chart = /oversized graphic tee|oversized tee/i.test(p.type) ? [['XS', 40], ['S', 42], ['M', 44], ['L', 46], ['XL', 48], ['XXL', 50]]
+      : /full-sleeve/i.test(p.type) ? [['S', 38], ['M', 40], ['L', 42], ['XL', 44], ['XXL', 46], ['3XL', 48]]
+      : /kids' tee/i.test(p.type) ? [['5Y', 28], ['7Y', 30], ['9Y', 32], ['11Y', 34], ['13Y', 36]] : null;
+    if (chart) {
+      sc = document.createElement('details'); sc.id = 'pv-sizechart'; sc.className = 'sizechart';
+      const sm = document.createElement('summary'); sm.textContent = '📏 Size chart' + (/oversized/i.test(p.type) ? ' · oversized fit: take your usual size' : '');
+      const tb = document.createElement('table'); const r1 = document.createElement('tr'), r2 = document.createElement('tr');
+      const h1 = document.createElement('th'); h1.textContent = 'Size'; const h2 = document.createElement('th'); h2.textContent = 'Chest (in)'; r1.append(h1); r2.append(h2);
+      chart.forEach(([z, c]) => { const a = document.createElement('td'); a.textContent = z; const b = document.createElement('td'); b.textContent = String(c); r1.append(a); r2.append(b); });
+      tb.append(r1, r2); sc.append(sm, tb); sz.after(sc);
+    }
     sameDesign(p);
     sync(); openSheet($('pv'));
   }
@@ -310,7 +396,7 @@
   if ($('clear')) $('clear').addEventListener('click', clearFilters);
   if ($('clear2')) $('clear2').addEventListener('click', clearFilters);
 
-  window.RWShop = { ready, find, bag, money, isOpen: () => state.open, products: () => state.products.slice(), openProduct, openBag, openSheet, current: () => (cur ? cur.id : null) };
+  window.RWShop = { ready, matches, search: (q) => { state.q = String(q || '').slice(0, 60); $('q').value = state.q; render(); }, setCat: (k) => { state.cat = k; chips(); render(); }, find, addPersonal, tint, bag, money, isOpen: () => state.open, products: () => state.products.slice(), openProduct, openBag, openSheet, current: () => (cur ? cur.id : null) };
   ready.then(() => {
     const lines = bag.get().filter((l) => { const p = find(l.id); return p && p.variants.some((v) => v.id === l.variant); });
     bag.set(lines);
