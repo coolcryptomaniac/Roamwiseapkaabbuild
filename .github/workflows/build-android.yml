@@ -394,6 +394,12 @@ jobs:
           grep -q 'android:pathData' android/app/src/main/res/drawable/ic_stat_roamwise.xml
           grep -q '@drawable/ic_stat_roamwise' android/app/src/main/AndroidManifest.xml
 
+      - name: Configure native notification channels
+        run: |
+          node scripts/configure-notification-channels.mjs
+          grep -q 'RoamWiseNotificationChannels.install(this)' android/app/src/main/java/com/gyanverse/roamwise/MainActivity.java
+          grep -q 'default_notification_channel_id' android/app/src/main/AndroidManifest.xml
+
       - name: Ensure required Android permissions
         shell: bash
         run: |
