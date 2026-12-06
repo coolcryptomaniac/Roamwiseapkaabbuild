@@ -13,6 +13,8 @@
 <meta name="theme-color" content="#080B18">
 <link rel="stylesheet" href="/assets/brand/rw-brand.css">
 <link rel="stylesheet" href="shop.css">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js" defer></script>
 <script src="catalog.js" defer></script>
 <script src="shop.js" defer></script>
 <script src="checkout.js" defer></script>
@@ -21,6 +23,8 @@
 <script src="cinema.js" defer></script>
 <script src="find.js" defer></script>
 <script src="shop-plus.js" defer></script>
+<link rel="stylesheet" href="merch-editorial.css">
+<script src="merch-editorial.js" defer></script>
 <script defer src="/android-bridge.js"></script>
 </head>
 <body>
@@ -31,11 +35,21 @@
   <a class="media-link" href="/media-shop/" title="Music, films and books" aria-label="Media shop">🎬 <span>Media</span></a>
   <button class="bag-btn lang-btn" id="lang-open" type="button" aria-label="Language / भाषा" title="Language" data-rw-more-langs data-rw-no-site-picker>🌐</button>
   <button class="bag-btn orders-btn" id="orders-open" type="button" aria-label="My orders" title="My orders">📦</button>
+  <select id="rw-shop-theme" aria-label="Shop appearance" title="Choose shop appearance"><option value="original">Original</option><option value="editorial">Editorial</option></select>
   <button class="bag-btn" id="bag-open" type="button" aria-label="Open your bag">🛍<b id="bag-count" hidden>0</b></button>
 </header>
 
 <main>
+  <section class="rw-editorial" aria-label="Himalayan Editorial collection">
+    <div class="rw-editorial-copy"><p class="eyebrow">ROAMWISE ORIGINALS · KUMAON</p><p class="rw-headline">MADE IN THE HILLS.<br><span>WORN EVERYWHERE.</span></p><p>Mountain culture, original graphics and everyday streetwear. Discover your next favourite.</p><a class="btn gold" href="#all-h">Explore the collection</a></div>
+    <img src="/shop/img/kumaionyx-drop.webp" width="800" height="600" alt="RoamWise KumAIonyX collection artwork" decoding="async">
+  </section>
   <nav class="chips catbar" id="cats" aria-label="Shop by category"></nav>
+  <section id="rw-hero-shelf" class="rw-merch-editorial" hidden aria-labelledby="rw-hero-title">
+    <h2>Explore our collections</h2><div id="rw-editorial-collections" class="rw-editorial-collections"></div>
+    <h2 id="rw-hero-title">The Hero 100</h2><p id="rw-hero-note" class="muted" role="status"></p><div id="rw-hero-grid" class="rw-hero-grid"></div>
+    <p class="more-wrap"><button id="rw-hero-more" class="more" type="button" hidden>Show more picks</button></p>
+  </section>
   <section class="hero" aria-roledescription="carousel" aria-label="Featured drops">
     <div class="slides" id="slides" tabindex="0"></div>
     <div class="dots" id="dots" role="tablist" aria-label="Choose a featured drop"></div>
