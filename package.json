@@ -13,24 +13,24 @@
     "android:prepare": "npm run web:refresh && npx cap sync android"
   },
   "dependencies": {
-    "@capacitor-community/text-to-speech": "^8.0.2",
-    "@capacitor-firebase/authentication": "^8.5.2",
-    "@capacitor/android": "^8.6.3",
-    "@capacitor/app": "^8.1.2",
-    "@capacitor/browser": "^8.0.5",
-    "@capacitor/camera": "^8.2.6",
-    "@capacitor/core": "^8.6.3",
-    "@capacitor/geolocation": "^8.2.4",
-    "@capacitor/haptics": "^8.0.0",
-    "@capacitor/ios": "^8.6.3",
-    "@capacitor/push-notifications": "^8.0.0",
-    "@capacitor/splash-screen": "^8.0.0",
-    "@capacitor/status-bar": "^8.0.4",
-    "@capgo/capacitor-speech-recognition": "^8.6.0",
-    "firebase": "^12.6.0"
+    "@capacitor-community/text-to-speech": "^9.0.0",
+    "@capacitor-firebase/authentication": "^9.0.0",
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/browser": "^9.0.2",
+    "@capacitor/camera": "^9.0.1",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/geolocation": "^9.0.0",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/push-notifications": "^9.0.2",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2",
+    "@capgo/capacitor-speech-recognition": "^9.0.1",
+    "firebase": "^13.5.1"
   },
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",
-    "@capacitor/cli": "^8.6.0"
+    "@capacitor/cli": "^9.2.0"
   }
 }

@@ -446,10 +446,10 @@ jobs:
           cat >> android/app/build.gradle <<GRADLE
 
           android {
-              compileSdk 36
+              compileSdk 37
               defaultConfig {
                   targetSdk 36
-                  minSdk 24
+                  minSdk 26
                   versionCode ${VERSION_CODE}
                   versionName "${VERSION_NAME}"
               }
@@ -478,8 +478,8 @@ jobs:
           -dontwarn com.facebook.**
           RULES
 
-          # Capacitor 8 currently generates an AGP 8.x project. This flag enables
-          # the optimized resource shrinker recommended for AGP 8.12/8.13.
+          # Capacitor 9 generates an AGP 9.x project (compileSdk 37, minSdk 26, Java 21).
+          # This flag keeps the optimized resource shrinker on explicitly.
           grep -q '^android.r8.optimizedResourceShrinking=true$' android/gradle.properties || \
             echo 'android.r8.optimizedResourceShrinking=true' >> android/gradle.properties
 
