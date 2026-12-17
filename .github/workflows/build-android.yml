@@ -150,6 +150,12 @@ jobs:
           printf '{\n  "sourceRepo": "%s",\n  "sourceBranch": "%s",\n  "sourceCommit": "%s"\n}\n' \
             "$SOURCE_REPO" "$SOURCE_BRANCH" "$SOURCE_SHA" > www/roamwise-build-source.json
           echo "ROAMWISE_SOURCE_SHA=$SOURCE_SHA" >> "$GITHUB_ENV"
+          # Stage canonical brand inputs before discarding the web checkout.
+          mkdir -p .brand-assets
+          for name in icon-only.png icon-foreground.png icon-background.png splash.png splash-dark.png; do
+            cp "source-roamwise/icons/android/$name" ".brand-assets/$name"
+            cmp ".brand-assets/$name" "source-roamwise/icons/android/$name"
+          done
           rm -rf source-roamwise
           echo "Prepared optimized Android web assets from $SOURCE_REPO@$SOURCE_SHA"
 
@@ -347,10 +353,8 @@ jobs:
           # Use the same locked golden-border exports as the website. A separate
           # custom-mode input directory prevents the legacy icon.png from
           # selecting Capacitor's easy mode and overriding adaptive layers.
-          mkdir -p .brand-assets
           for name in icon-only.png icon-foreground.png icon-background.png splash.png splash-dark.png; do
-            cp "source-roamwise/icons/android/$name" ".brand-assets/$name"
-            cmp ".brand-assets/$name" "source-roamwise/icons/android/$name"
+            test -s ".brand-assets/$name"
           done
           npx @capacitor/assets generate --android --assetPath .brand-assets
           test -s android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
