@@ -99,6 +99,9 @@ jobs:
             --exclude='assets/roamwise-opening*.gif' \
             --exclude='assets/roamwise-opening*.mp4' \
             --exclude='icons/app-icon-source.png' \
+            --exclude='icons/android/' \
+            --exclude='icons/icon-1024.png' \
+            --exclude='icons/icon-768.png' \
             --exclude='promo.mp4' \
             --exclude='investors-data.js' \
             --exclude='vendor/webllm/' \
@@ -337,14 +340,47 @@ jobs:
           grep -q 'CashfreePayment' android/app/src/main/java/com/gyanverse/roamwise/payment/CashfreePaymentPlugin.java
           grep -q 'android:scheme="phonepe"' "$MANIFEST"
 
-      - name: Generate RoamWise icons and splash
-        run: npx @capacitor/assets generate --android --iconBackgroundColor '#07090F' --splashBackgroundColor '#07090F' || true
+      - name: Generate canonical RoamWise icons and splash
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Use the same locked golden-border exports as the website. A separate
+          # custom-mode input directory prevents the legacy icon.png from
+          # selecting Capacitor's easy mode and overriding adaptive layers.
+          mkdir -p .brand-assets
+          for name in icon-only.png icon-foreground.png icon-background.png splash.png splash-dark.png; do
+            cp "source-roamwise/icons/android/$name" ".brand-assets/$name"
+            cmp ".brand-assets/$name" "source-roamwise/icons/android/$name"
+          done
+          npx @capacitor/assets generate --android --assetPath .brand-assets
+          test -s android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          # Do not silently ship Capacitor's stock launch artwork.
+          test -n "$(find android/app/src/main/res -name ic_launcher_foreground.png -print -quit)"
+          test -n "$(find android/app/src/main/res -name splash.png -print -quit)"
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          styles = Path("android/app/src/main/res/values/styles.xml")
+          tree = ET.parse(styles)
+          launch = tree.getroot().find("./style[@name='AppTheme.NoActionBarLaunch']")
+          if launch is None:
+              raise SystemExit("Unable to find Android launch theme")
+          for name, value in (
+              ("windowSplashScreenBackground", "#07090F"),
+              ("windowSplashScreenAnimatedIcon", "@mipmap/ic_launcher"),
+          ):
+              item = launch.find(f"./item[@name='{name}']")
+              if item is None:
+                  item = ET.SubElement(launch, "item", {"name": name})
+              item.text = value
+          tree.write(styles, encoding="utf-8", xml_declaration=True)
+          PY
 
       # Android requires a WHITE transparent status-bar silhouette, not the
       # full-colour launcher artwork. Traced from the official RoamWise logo
       # (1 Dec 2026): the compass ring with its four ticks, the two Himalayan
       # peaks and the cloud, so the tiny mark reads as our logo. Tinted gold.
-      # The launcher/splash artwork remains unchanged.
+      # The full-colour golden-border launcher/splash is generated above.
       - name: Brand Android notification status icon
         shell: bash
         run: |
