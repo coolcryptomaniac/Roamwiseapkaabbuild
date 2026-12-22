@@ -570,7 +570,11 @@ jobs:
           AAPT2=$(find "$ANDROID_HOME/build-tools" -type f -name aapt2 -print | sort -V | tail -n 1)
           test -x "$AAPT2"
           BADGING=$("$AAPT2" dump badging "$APK")
-          grep -q "^sdkVersion:'24'$" <<< "$BADGING" || { echo '::error::Release must preserve Android API 24 compatibility.'; exit 1; }
+          # AAPT2 renamed sdkVersion to minSdkVersion (Android build tools 2023+).
+          # Keep the exact release guard, accept either tool output label, and log actual SDKs.
+          SDK_BADGING=$(grep -E "^(sdkVersion|minSdkVersion|targetSdkVersion):" <<< "$BADGING" || true)
+          printf '%s\n' "$SDK_BADGING"
+          grep -Eq "^(sdkVersion|minSdkVersion):'24'$" <<< "$SDK_BADGING" || { echo '::error::Release must preserve Android API 24 compatibility.'; exit 1; }
           grep -q "^targetSdkVersion:'36'$" <<< "$BADGING" || { echo '::error::Unexpected target SDK.'; exit 1; }
           unzip -Z1 "$AAB" | grep -q '^BundleConfig.pb$'
           unzip -Z1 "$AAB" | grep -q '^base/manifest/AndroidManifest.xml$'
