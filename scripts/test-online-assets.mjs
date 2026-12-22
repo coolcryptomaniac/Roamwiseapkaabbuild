@@ -44,7 +44,16 @@ test('every new online-only asset prefix is blocked by CI and covered in the run
     assert.ok(bridge.includes("'"+path+"'"),path);
   }
   assert.ok(workflow.includes("--exclude='/villages/'"));
-  assert.ok(workflow.includes("sdkVersion:'24'"));
+  const minSdkGuard=workflow.match(/grep -Eq "([^"\n]+)" <<< "\$SDK_BADGING"/);
+  assert.ok(minSdkGuard,'SDK verification must use actual APK badging');
+  const minSdkPattern=new RegExp(minSdkGuard[1],'m');
+  for(const label of ['sdkVersion','minSdkVersion']){
+    assert.ok(minSdkPattern.test(label+":'24'"),label+' API24');
+    assert.ok(!minSdkPattern.test(label+":'26'"),label+' API26');
+    assert.ok(!minSdkPattern.test(label+":'240'"),label+' malformed');
+  }
+  assert.ok(!minSdkPattern.test("targetSdkVersion:'36'"),'missing min SDK');
+  assert.ok(workflow.includes("targetSdkVersion:'36'"));
   assert.match(workflow,/minSdk 24\b/);
   assert.match(workflow,/targetSdk 36\b/);
 });
