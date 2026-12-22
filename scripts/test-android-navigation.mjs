@@ -29,6 +29,10 @@ test('files left out for size load from the website',async()=>{
  assert.equal(calls[1][0],'https://localhost/itinerary-library/villages/manifest.json');
  const img={tagName:'IMG',dataset:{},src:'https://localhost/assets/editorial/jaipur-india/1.webp',currentSrc:'',removeAttribute(){}};
  errFn({target:img});assert.equal(img.src,'https://www.roamwise.co.in/assets/editorial/jaipur-india/1.webp');
- const local={tagName:'IMG',dataset:{},src:'https://localhost/assets/img/x.webp',currentSrc:'',removeAttribute(){}};
- errFn({target:local});assert.equal(local.src,'https://localhost/assets/img/x.webp');
+ const local={tagName:'IMG',dataset:{},src:'https://localhost/assets/property-photos/x.webp',currentSrc:'',removeAttribute(){}};
+ errFn({target:local});assert.equal(local.src,'https://localhost/assets/property-photos/x.webp');
 });
+
+test('all village editorial links open the public guide, including canonical site links',()=>{const x=setup();assert.equal(x.fire('https://localhost/villages/go.html?id=abc','_self'),true);assert.equal(x.fire('https://www.roamwise.co.in/villages/kumaon/almora.html#map',''),true);assert.deepEqual(x.opened,['https://www.roamwise.co.in/villages/go.html?id=abc','https://www.roamwise.co.in/villages/kumaon/almora.html#map']);});
+
+test('direct native village link falls back to the live guide and preserves query and hash',()=>{const x=setup('/villages/go.html','?id=abc','#map');assert.deepEqual(x.replaced,['https://www.roamwise.co.in/villages/go.html?id=abc#map']);assert.equal(x.hasClick(),false);});

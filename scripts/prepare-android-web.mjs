@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { copyFileSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
+import { rewriteOnlineCss } from './online-assets.mjs';
 
 const SITE_ORIGIN = 'https://www.roamwise.co.in';
 const edits = [
@@ -58,22 +59,38 @@ let routedContentLinks = 0;
 let existingRoutedContentLinks = 0;
 for (const file of htmlFiles('www')) {
   const source = readFileSync(file, 'utf8');
-  existingRoutedContentLinks += (source.match(/href=(['"])https:\/\/www\.roamwise\.co\.in\/(guides|blog|trips)(?:\/[^'"#?]*)?(?:[?#][^'"]*)?\1/gi) || []).length;
+  existingRoutedContentLinks += (source.match(/href=(['"])https:\/\/www\.roamwise\.co\.in\/(guides|blog|trips|villages)(?:\/[^'"#?]*)?(?:[?#][^'"]*)?\1/gi) || []).length;
   const output = source.replace(
-    /href=(['"])\/(guides|blog|trips)(\/[^'"#?]*)?([?#][^'"]*)?\1/gi,
+    /href=(['"])\/(guides|blog|trips|villages)(\/[^'"#?]*)?([?#][^'"]*)?\1/gi,
     (_match, quote, section, path = '/', suffix = '') => {
       routedContentLinks += 1;
       return `href=${quote}${SITE_ORIGIN}/${section}${path}${suffix}${quote}`;
     }
   );
-  if (output !== source) writeFileSync(file, output);
+  const routed = rewriteOnlineCss(output, relative('www', file));
+  if (routed !== source) writeFileSync(file, routed);
 }
 if (!routedContentLinks) {
   if (existingRoutedContentLinks) console.log(`Android content links already routed (${existingRoutedContentLinks})`);
-  else throw new Error('Could not route Android content links; no guide/blog/trip links were found');
+  else throw new Error('Could not route Android content links; no guide/blog/trip/village links were found');
 } else {
-  console.log(`Routed ${routedContentLinks} guide/blog/trip links to ${SITE_ORIGIN}`);
+  console.log(`Routed ${routedContentLinks} guide/blog/trip/village links to ${SITE_ORIGIN}`);
 }
+
+// CSS url() values for deliberately excluded artwork must use the public origin.
+// Keep relative asset URLs for all locally bundled data, UI icons and photos.
+function routeCssFiles(directory) {
+  for (const name of readdirSync(directory)) {
+    const file = join(directory, name);
+    if (statSync(file).isDirectory()) routeCssFiles(file);
+    else if (file.endsWith('.css')) {
+      const source = readFileSync(file, 'utf8');
+      const output = rewriteOnlineCss(source, relative('www', file));
+      if (output !== source) writeFileSync(file, output);
+    }
+  }
+}
+routeCssFiles('www');
 
 copyFileSync('native/nearby/nearby-mesh.js', 'www/nearby-mesh.js');
 const indexFile = 'www/index.html';

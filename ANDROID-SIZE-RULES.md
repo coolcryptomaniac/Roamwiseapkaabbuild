@@ -1,49 +1,25 @@
-# Android app size rules
+# Android compatibility and download-size rules
 
-The app bundles the website (`coolcryptomaniac/roamwise`) into the APK/AAB. These rules keep it light.
-`.github/workflows/build-android.yml` enforces them on every build.
+The native app must continue supporting Android 7 (API 24+) and target Android SDK 36. Capacitor 9 requires API 26; the release therefore uses the locked Capacitor 8 stack (the stack used for production 1664). Do not override a library's real minimum SDK or silently migrate major versions. CI verifies the built APK's min and target SDK as well as the AAB signature.
 
-## Budget
-| Check | Limit | What happens |
+Google Play reported that release candidate 1705 excluded **1,318 device models** and grew the new-install download from **14.4 MB to 50.4 MB**. The following stricter budgets aim to protect install conversion rather than accepting the largest size of competing apps.
+
+| Check | Limit | Result |
 |---|---|---|
-| AAB size | 80 MB | Warning in the build log (Booking.com level) |
-| AAB size | 150 MB | Build fails, lists the 15 biggest files (MakeMyTrip level, the largest top travel app) |
-| Any single bundled file | 3 MB | Build fails |
-| Any bundled PNG | 600 KB | Build fails (convert to WebP) |
+| AAB size | 32 MiB | Warning; review additional removable content |
+| AAB size | 40 MiB | Build fails |
+| Uncompressed bundled web payload | 100 MiB | Build fails |
+| Any bundled file | 3 MiB | Build fails |
+| Bundled PNG | 600 KiB | Build fails |
 
-The cap matches the largest of the top travel apps (Dec 2026, latest known Android sizes; full APKs,
-the Play download is a little smaller):
+An AAB's size is not the Play download size. Check the Play Console preview before submitting: compatible device models and download/update size should improve versus 1705. Never publish an unsupported or substantially larger candidate without an explicit decision.
 
-| App | Size |
-|---|---|
-| MakeMyTrip | 120–142 MB (2026) |
-| Goibibo | ~133 MB (Nov 2025) |
-| Agoda | ~127 MB (Aug 2025) |
-| Airbnb | ~116 MB (Jun 2026) |
-| Wanderlog | ~75 MB (Play, Dec 2026) |
-| Booking.com | ~73 MB (Play, Dec 2026) |
-| ixigo Trains | ~63 MB (Nov 2025) |
-| Trip.com | ~54 MB (Play, Dec 2026) |
-| EaseMyTrip | ~42 MB (2024) |
+## Keep the offline app useful
 
-Speed matters more than the cap: keep heavy media online even when there is room under it.
-Our AAB was 47 MB on 29 Nov 2026, 78 MB on 30 Nov 2026 (shop print art packed by mistake), and is
-expected to be about 30–35 MB after these rules.
+- Keep the application shell, booking and checkout scripts, Trail Mesh, nearby support, core itinerary/atlas data and stay/destination photos in the bundle. The interactive Village Atlas and village popup still use bundled itinerary-library data; only full static editorial village pages open the public website.
+- Full-resolution artist/gallery and Atelier artwork, promotional film video/photos and social OG images are served from RoamWise on demand. The user may need an internet connection to see those images or editorial pages; the core app remains bundled.
+- New media paths must be handled consistently: exclude from the workflow's rsync list, block in the final APK/AAB verification, and map in the Android navigation/media bridge (including late-loaded images, posters, backgrounds, and public GETs). Static CSS URL rewriting uses scripts/online-assets.mjs.
+- Existing on-demand paths for shop print art, promotional ads, articles, PDFs, big audio and WebGPU engine remain excluded.
+- The root website is never pruned or modified by this packaging change.
 
-## How to add heavy content
-1. **Photos for the app UI:** WebP, about 1600 px wide at most, quality around 80.
-2. **Print art, article photos, certificates, big data lists, videos:** keep them on the website or R2,
-   not in the app. Add the path to:
-   - the `--exclude` list in `build-android.yml` (so it is not packed),
-   - `FORBIDDEN` in the same file (so the build fails if it slips back in),
-   - `REMOTE_ONLY` in `scripts/android-bridge.js` (so images, fetches and links to it load from
-     https://www.roamwise.co.in inside the app).
-3. **Website-only sections** (admin, staff, invest and so on) go in the exclude list and `webOnly`
-   in `android-bridge.js`.
-
-## Served online in the app (not bundled)
-`shop/curated-src/`, `shop/ads/` and `media-shop/ads/` (ad reels), `assets/email/`, `assets/editorial/`, `itinerary-library/villages/photos.json`,
-`certificates/files/`, plus the earlier website-only sections, `assets/audio/`, `promo.mp4`,
-the opening animation and `vendor/webllm/`.
-
-A separate "lite" app is not planned: everything heavy already streams from the website, so one app stays small.
+Test the native navigation and online asset rules, as well as booking checkout, Google sign-in, notifications, Trail Mesh and offline discovery before release. Do not use a low SDK value to disguise newer incompatible binaries.
