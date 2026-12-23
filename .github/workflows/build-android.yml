@@ -92,6 +92,11 @@ jobs:
             --exclude='shop/curated-src/' \
             --exclude='assets/email/' \
             --exclude='assets/editorial/' \
+            --exclude='/villages/' \
+            --exclude='/assets/img/' \
+            --exclude='/assets/og/' \
+            --exclude='/shop/atelier/art/' \
+            --exclude='/shop/media/' \
             --exclude='itinerary-library/villages/photos.json' \
             --exclude='certificates/files/' \
             --exclude='shop/ads/' \
@@ -164,7 +169,7 @@ jobs:
         run: |
           set -euo pipefail
           WEB_BYTES=$(find www -type f -printf '%s\n' | awk '{ total += $1 } END { print total + 0 }')
-          MAX_WEB_BYTES=$((200 * 1024 * 1024))  # uncompressed; keeps the AAB under the 150 MB cap
+          MAX_WEB_BYTES=$((100 * 1024 * 1024))  # uncompressed; final AAB capped at 40 MiB
           {
             echo "### Android web payload"
             echo ""
@@ -181,6 +186,11 @@ jobs:
 
           test ! -e www/promo.mp4
           test ! -e www/assets/audio
+          test ! -e www/villages
+          test ! -e www/assets/img
+          test ! -e www/assets/og
+          test ! -e www/shop/atelier/art
+          test ! -e www/shop/media
           test -z "$(find www/assets -maxdepth 1 \( -iname 'roamwise-opening*.gif' -o -iname 'roamwise-opening*.mp4' \) 2>/dev/null)"
           test ! -e www/icons/app-icon-source.png
           test ! -e www/admin
@@ -203,7 +213,7 @@ jobs:
           # Android routing contract. Assert the canonical destination instead
           # of coupling the build to one obsolete CTA caption.
           grep -Eq 'href="https://www\.roamwise\.co\.in/guides/?"' www/home.html
-          if rg -n "href=['\"]/(guides|blog|trips)(/|['\"])" www --glob '*.html'; then
+          if rg -n "href=['\"]/(guides|blog|trips|villages)(/|['\"])" www --glob '*.html'; then
             echo "::error::A content link still points at Capacitor's local route fallback."
             exit 1
           fi
@@ -298,7 +308,7 @@ jobs:
           test -d node_modules/@capacitor-firebase/authentication
           node scripts/inject-android-bridge.cjs
           node --check www/android-bridge.js
-          node --test scripts/test-android-navigation.mjs scripts/test-google-services-config.mjs
+          node --test scripts/test-android-navigation.mjs scripts/test-google-services-config.mjs scripts/test-online-assets.mjs
 
       - name: Enforce per-file size rule
         shell: bash
@@ -486,10 +496,10 @@ jobs:
           cat >> android/app/build.gradle <<GRADLE
 
           android {
-              compileSdk 37
+              compileSdk 36
               defaultConfig {
                   targetSdk 36
-                  minSdk 26
+                  minSdk 24
                   versionCode ${VERSION_CODE}
                   versionName "${VERSION_NAME}"
               }
@@ -518,8 +528,8 @@ jobs:
           -dontwarn com.facebook.**
           RULES
 
-          # Capacitor 9 generates an AGP 9.x project (compileSdk 37, minSdk 26, Java 21).
-          # This flag keeps the optimized resource shrinker on explicitly.
+          # Capacitor 8 preserves API 24 (Android 7) support with target SDK 36.
+          # Explicitly enable the optimized AGP 8.x resource shrinker.
           grep -q '^android.r8.optimizedResourceShrinking=true$' android/gradle.properties || \
             echo 'android.r8.optimizedResourceShrinking=true' >> android/gradle.properties
 
@@ -557,6 +567,15 @@ jobs:
           test -x "$APKSIGNER"
           "$APKSIGNER" verify --verbose --print-certs "$APK"
           jarsigner -verify "$AAB"
+          AAPT2=$(find "$ANDROID_HOME/build-tools" -type f -name aapt2 -print | sort -V | tail -n 1)
+          test -x "$AAPT2"
+          BADGING=$("$AAPT2" dump badging "$APK")
+          # AAPT2 renamed sdkVersion to minSdkVersion (Android build tools 2023+).
+          # Keep the exact release guard, accept either tool output label, and log actual SDKs.
+          SDK_BADGING=$(grep -E "^(sdkVersion|minSdkVersion|targetSdkVersion):" <<< "$BADGING" || true)
+          printf '%s\n' "$SDK_BADGING"
+          grep -Eq "^(sdkVersion|minSdkVersion):'24'$" <<< "$SDK_BADGING" || { echo '::error::Release must preserve Android API 24 compatibility.'; exit 1; }
+          grep -q "^targetSdkVersion:'36'$" <<< "$BADGING" || { echo '::error::Unexpected target SDK.'; exit 1; }
           unzip -Z1 "$AAB" | grep -q '^BundleConfig.pb$'
           unzip -Z1 "$AAB" | grep -q '^base/manifest/AndroidManifest.xml$'
 
@@ -567,7 +586,7 @@ jobs:
             exit 1
           fi
 
-          FORBIDDEN='(^|/)assets/public/(shop/curated-src/|shop/ads/|media-shop/ads/|assets/email/|assets/editorial/|itinerary-library/villages/photos\.json|certificates/files/|promo\.mp4|assets/audio/|assets/roamwise-opening[^/]*\.(gif|mp4)|icons/app-icon-source\.png|admin/|agent/|deck/|invest/|nmims/|staff/|tools/|worker/|vendor/webllm/)|(^|/)[^/]+\.(pdf|docx|md|rules)$'
+          FORBIDDEN='(^|/)assets/public/(villages/|assets/img/|assets/og/|shop/atelier/art/|shop/media/|shop/curated-src/|shop/ads/|media-shop/ads/|assets/email/|assets/editorial/|itinerary-library/villages/photos\.json|certificates/files/|promo\.mp4|assets/audio/|assets/roamwise-opening[^/]*\.(gif|mp4)|icons/app-icon-source\.png|admin/|agent/|deck/|invest/|nmims/|staff/|tools/|worker/|vendor/webllm/)|(^|/)[^/]+\.(pdf|docx|md|rules)$'
           if unzip -Z1 "$APK" | grep -Eiq "$FORBIDDEN"; then
             echo "::error::APK contains assets that must be delivered on demand."
             unzip -Z1 "$APK" | grep -Ei "$FORBIDDEN" | sed -n '1,50p'
@@ -581,14 +600,14 @@ jobs:
 
           APK_BYTES=$(stat -c '%s' "$APK")
           AAB_BYTES=$(stat -c '%s' "$AAB")
-          # App size budget (rules: ANDROID-SIZE-RULES.md). Warn above 80 MB (Booking.com level), fail above 150 MB (MakeMyTrip, the largest top travel app).
+          # Guard the install-growth objective: warn above 32 MiB, fail above 40 MiB.
           AAB_MB=$(( AAB_BYTES / 1048576 ))
-          if (( AAB_BYTES > 150*1048576 )); then
-            echo "::error::AAB is ${AAB_MB} MB, over the 150 MB cap. Biggest bundled files:"
+          if (( AAB_BYTES > 40*1048576 )); then
+            echo "::error::AAB is ${AAB_MB} MiB, over the 40 MiB release cap. Biggest bundled files:"
             find www -type f -printf '%s %p\n' | sort -rn | head -15 | awk '{printf "  %.1f MB %s\n", $1/1048576, $2}'
             exit 1
-          elif (( AAB_BYTES > 80*1048576 )); then
-            echo "::warning::AAB is ${AAB_MB} MB, above the 80 MB comfort line (cap 150 MB). Move heavy assets online."
+          elif (( AAB_BYTES > 32*1048576 )); then
+            echo "::warning::AAB is ${AAB_MB} MiB, above the 32 MiB comfort line (cap 40 MiB). Move heavy assets online."
           fi
           WEB_BYTES=$(find www -type f -printf '%s\n' | awk '{ total += $1 } END { print total + 0 }')
           REPORT=android/app/build/outputs/roamwise-size-report.txt

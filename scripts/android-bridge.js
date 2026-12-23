@@ -14,42 +14,78 @@
   if(!pathname||pathname==='/'||pathname.slice(-1)!=='/')return '';
   return pathname+'index.html';
  }
+ // Static village pages are not bundled; even externally launched local URLs must not loop.
+ if(/^\/villages(?:\/|$)/.test(location.pathname)){location.replace('https://www.roamwise.co.in'+location.pathname+location.search+location.hash);return;}
  var wrong=pageFile(location.pathname);
  if(wrong){location.replace(wrong+location.search+location.hash);return;}
  var allowed=new Set(['roamwise.co.in','www.roamwise.co.in']);
  /* Heavy files the app does not bundle (build-android.yml excludes; ANDROID-SIZE-RULES.md).
   * Images, fetches and links to them load from the website instead of failing locally. */
  var SITE='https://www.roamwise.co.in';
- var REMOTE_ONLY=['/assets/editorial/','/itinerary-library/villages/photos.json','/certificates/files/','/shop/curated-src/','/assets/email/','/shop/ads/','/media-shop/ads/'];
+ var REMOTE_ONLY=['/assets/editorial/','/itinerary-library/villages/photos.json','/certificates/files/','/shop/curated-src/','/assets/email/','/shop/ads/','/media-shop/ads/','/assets/img/','/assets/og/','/shop/atelier/art/','/shop/media/'];
  function remoteOnly(u){try{var x=new URL(u,location.href);if(x.origin!==location.origin)return '';for(var i=0;i<REMOTE_ONLY.length;i++){if(x.pathname.indexOf(REMOTE_ONLY[i])===0)return SITE+x.pathname+x.search;}}catch(e){}return '';}
- function fixImg(img){var t=img&&img.tagName;if(!t||!/^(IMG|VIDEO|SOURCE)$/.test(t)||(img.dataset&&img.dataset.rwRemote))return;var r=remoteOnly(img.currentSrc||img.src||img.getAttribute('src')||'');if(!r)return;img.dataset.rwRemote='1';if(t==='IMG')img.removeAttribute('srcset');img.src=r;if(t==='SOURCE'&&img.parentNode&&img.parentNode.load)img.parentNode.load();}
- document.addEventListener('error',function(ev){fixImg(ev.target);},true);
- function sweep(){var imgs=document.images||[];for(var i=0;i<imgs.length;i++){if(imgs[i].complete&&!imgs[i].naturalWidth)fixImg(imgs[i]);}}
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sweep);else sweep();
- if(window.addEventListener)window.addEventListener('load',sweep);
- if(window.fetch){var _f=window.fetch;window.fetch=function(input,init){var u=typeof input==='string'?input:(input&&input.url);var r=u&&remoteOnly(u);return _f.call(this,r?r:input,r&&init?Object.assign({},init,{credentials:'omit'}):(r?{credentials:'omit'}:init));};}
- /* Keep in step with the rsync --exclude list in .github/workflows/build-android.yml. */
- var webOnly=new Set(['admin','agent','deck','funding-model','generator','invest','nmims','staff']);
+ function fixMedia(el){
+  if(!el||!el.tagName)return;
+  var t=el.tagName;
+  if(/^(IMG|VIDEO|AUDIO|SOURCE)$/.test(t)){
+   var r=remoteOnly((el.getAttribute&&el.getAttribute('src'))||el.currentSrc||el.src||'');
+   if(r){if(t==='IMG'&&el.removeAttribute)el.removeAttribute('srcset');el.src=r;
+    if(t==='SOURCE'&&el.parentNode&&el.parentNode.load)el.parentNode.load();}
+   if(t==='VIDEO'&&el.poster){var poster=remoteOnly(el.poster);if(poster)el.poster=poster;}
+  }
+  // Artwork/catalogue cards set background-image dynamically using API data.
+  // Keep the local app shell but request the deliberately excluded media online.
+  if(el.style&&el.style.backgroundImage){
+   var old=el.style.backgroundImage;
+   var next=old.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g,function(m,q,url){var r=remoteOnly(url.trim());return r?'url("'+r+'")':m;});
+   if(next!==old)el.style.backgroundImage=next;
+  }
+ }
+ function sweep(root){if(!root)return;fixMedia(root);
+  var nodes=root.querySelectorAll?root.querySelectorAll('img,video,audio,source,[style]'):(root.images||[]);
+  for(var i=0;i<nodes.length;i++)fixMedia(nodes[i]);
+ }
+ document.addEventListener('error',function(ev){fixMedia(ev.target);},true);
+ function install(){
+  sweep(document);
+  if(window.MutationObserver&&document.documentElement){
+   new window.MutationObserver(function(records){for(var i=0;i<records.length;i++){
+    var m=records[i];if(m.type==='attributes')fixMedia(m.target);
+    else for(var j=0;j<m.addedNodes.length;j++)if(m.addedNodes[j].nodeType===1)sweep(m.addedNodes[j]);
+   }}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src','srcset','poster','style']});
+  }
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
+ if(window.addEventListener)window.addEventListener('load',function(){sweep(document);});
+ if(window.fetch){var _f=window.fetch;window.fetch=function(input,init){
+  var u=typeof input==='string'?input:(input&&(input.url||input.href));var r=u&&remoteOnly(u);
+  var method=String((init&&init.method)||(input&&input.method)||'GET').toUpperCase();
+  if(!r||!(/^(GET|HEAD)$/.test(method)))return _f.call(this,input,init);
+  if(input&&input.url&&typeof Request!=='undefined')return _f.call(this,new Request(r,input),Object.assign({},init,{credentials:'omit'}));
+  return _f.call(this,r,Object.assign({},init,{credentials:'omit'}));
+ };}
+ /* Keep excluded page destinations online rather than falling through to Capacitor's local home page. */
+ var webOnly=new Set(['admin','agent','deck','funding-model','generator','invest','nmims','staff','villages']);
+ function openSite(url){
+  var site=SITE+url.pathname+url.search+url.hash;
+  var b=window.Capacitor.Plugins&&window.Capacitor.Plugins.Browser;
+  if(b&&b.open)b.open({url:site}).catch(function(){location.assign(site);});else location.assign(site);
+ }
  document.addEventListener('click',function(ev){
   if(ev.defaultPrevented||ev.button!==0||ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;
   var anchor=ev.target.closest&&ev.target.closest('a[href]');if(!anchor||anchor.hasAttribute('download'))return;
   var url;try{url=new URL(anchor.href,location.href);}catch{return;}
   if(!/^https?:$/.test(url.protocol))return;
   // Never rewrite OAuth, Cashfree, banking or other external payment/auth flows.
+  var sameSite=url.origin===location.origin||allowed.has(url.hostname);
+  if(sameSite&&webOnly.has(url.pathname.split('/')[1])){ev.preventDefault();openSite(url);return;}
+  var asset=sameSite&&(remoteOnly(url.href)||(allowed.has(url.hostname)&&remoteOnly(location.origin+url.pathname+url.search)));
+  if(asset){ev.preventDefault();location.assign(asset+url.hash);return;}
   if(allowed.has(url.hostname)){
    if(anchor.target==='_blank'||url.origin!==location.origin){
     ev.preventDefault();
     location.assign((pageFile(url.pathname)||url.pathname)+url.search+url.hash);
    }
-   return;
-  }
-  if(url.origin===location.origin&&remoteOnly(url.href)){ev.preventDefault();location.assign(remoteOnly(url.href)+url.hash);return;}
-  /* Sections that are not shipped inside the app open on the website instead. */
-  if(url.origin===location.origin&&webOnly.has(url.pathname.split('/')[1])){
-   ev.preventDefault();
-   var site='https://www.roamwise.co.in'+url.pathname+url.search+url.hash;
-   var b=window.Capacitor.Plugins&&window.Capacitor.Plugins.Browser;
-   if(b&&b.open)b.open({url:site}).catch(function(){location.assign(site);});else location.assign(site);
    return;
   }
   /* Same-app link to a folder page: open its index.html directly (no unstyled flash). */
