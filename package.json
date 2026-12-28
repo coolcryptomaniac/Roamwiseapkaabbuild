@@ -13,7 +13,7 @@
     "android:prepare": "npm run web:refresh && npx cap sync android"
   },
   "dependencies": {
-    "@capacitor-community/text-to-speech": "^8.0.2",
+    "@capacitor-community/text-to-speech": "^9.0.1",
     "@capacitor-firebase/authentication": "^8.5.2",
     "@capacitor/android": "^8.6.3",
     "@capacitor/app": "^8.1.2",
